@@ -2046,6 +2046,7 @@ img,svg{max-width:100%;}
       </div>
     </div>
     <div id="contentScroll" class="content-scroll">
+      <div id="promoTicker" class="no-print"></div>
       <div id="content"></div>
     </div>
   </div>
@@ -2062,7 +2063,7 @@ img,svg{max-width:100%;}
           type="text" 
           id="globalSearchInput" 
           class="global-search-input" 
-          placeholder="اكتب اسم الطالب أو اسم المعلم للبحث المالي السريع..." 
+          placeholder="اكتب اسم الطالب أو المعلم أو رقم الوصل..." 
           oninput="executeGlobalSearch(this.value)" 
           onclick="event.stopPropagation()"
           autocomplete="off" 
@@ -2089,7 +2090,7 @@ img,svg{max-width:100%;}
    حسابات المدارس الأهلية
    تخزين البيانات محلياً عبر localStorage
 ============================================================ */
-const APP_VERSION = '25';
+const APP_VERSION = '26';
 const STORE_KEY = 'nibras_finance_v1';
 const UNSAVED_FLAG = 'nibras_finance_unsaved';
 const BIG_STORE_FLAG = 'nibras_finance_big'; // '1' = أحدث البيانات في المخزن الموسع
@@ -2254,7 +2255,7 @@ function shouldShowWelcome(){
 const ARABIC_MONTHS = ['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 
 function uid(){ return 'x'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
-function todayStr(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function todayStr(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; } // بتوقيت الجهاز
 function fmtMoney(n){ n = Number(n)||0; return n.toLocaleString('en-US')+' د.ع'; }
 function fmtDate(s){ if(!s) return '—'; const d=new Date(s); if(isNaN(d)) return s; return d.toLocaleDateString('en-GB'); }
 function monthKey(s){ return (s||'').slice(0,7); }
@@ -2273,15 +2274,20 @@ function schoolLogoHtml(){
 function printWatermarkHtml(){
   return `<div class="print-watermark">${schoolLogoHtml()}</div>`;
 }
-function printReportHeader(reportTitle){
+/* receipt: {no, date, year} للوصولات فقط، فيظهر رقم الوصل بجانب تاريخه */
+function printReportHeader(reportTitle, receipt){
+  const badge = 'display:flex;gap:8px;align-items:stretch;flex-shrink:0;';
   return `<div class="print-header"><div class="print-header-inner">
     <div class="print-logo">${schoolLogoHtml()}</div>
     <div class="print-header-main">
       <h1>${state.settings.schoolName}</h1>
       <div class="report-name">${reportTitle}</div>
-      <div class="sub">العام الدراسي: ${currentAcademicYear()}</div>
+      <div class="sub">العام الدراسي: ${receipt && receipt.year ? escapeHtml(receipt.year) : currentAcademicYear()}</div>
     </div>
-    <div class="print-date-badge">تاريخ الطباعة<br>${fmtDate(todayStr())}</div>
+    ${receipt ? `<div style="${badge}">
+      <div class="print-date-badge" style="background:#fff;color:#0F2A43;border-color:#E7C15C;">رقم الوصل<br><span style="font-size:16px;font-weight:900;">${fmtReceiptNo(receipt.no)}</span></div>
+      <div class="print-date-badge">تاريخ الوصل<br>${fmtDate(receipt.date)}</div>
+    </div>` : `<div class="print-date-badge">تاريخ الطباعة<br>${fmtDate(todayStr())}</div>`}
   </div></div>`;
 }
 function printReportFooter(leftText='ختم المدرسة'){
@@ -2469,6 +2475,7 @@ function setUnsavedCopy(data){
   }
 }
 function saveState(){
+  try { ensureReceiptNumbers(); } catch(err) { console.warn('receipt numbering:', err); } // كل قيد جديد يأخذ رقم وصل تلقائياً
   const seq = ++bigStoreSeq;
   let data;
   try { data = JSON.stringify(state); } catch(err) { console.warn('saveState critical error:', err); return false; }
@@ -2726,6 +2733,8 @@ function teacherTotals(t){
   (t.bonuses||[]).forEach(b=>{ due += Number(b.amount||0); paid += Number(b.paidAmount||0); });
   return {due, paid, remaining: Math.max(0,due-paid)};
 }
+/* الكادر الحالي + من حُذف وله رواتب مسجلة (تبقى رواتبه في الحسابات) */
+function allTeachers(){ return (state.teachers || []).concat(state.leftTeachers || []); }
 function allStats(){
   // 1. وارد المدرسة والطلاب (السنوي)
   const studentTotalFee = (state.students || []).reduce((a,s) => a + Number(s.totalFee || 0), 0);
@@ -2734,7 +2743,7 @@ function allStats(){
 
   // 2. رواتب المعلمين (السنوي)
   let teachPaid = 0, teachRemaining = 0, teachBonusTotal = 0;
-  (state.teachers || []).forEach(t => {
+  allTeachers().forEach(t => {
     const tt = teacherTotals(t);
     teachPaid += tt.paid;
     teachRemaining += tt.remaining;
@@ -2768,7 +2777,7 @@ function allStats(){
   let teachPaidMonth = 0;
   let teachRemainingMonth = 0;
 
-  (state.teachers || []).forEach(t => {
+  allTeachers().forEach(t => {
     const mData = getTeacherMonthData(t, curMonthName, curYear);
     teachDueMonth += Number(mData.totalDue || 0);
     teachPaidMonth += Number(mData.paid || 0);
@@ -2838,7 +2847,7 @@ function viewLabel(id){
 
 /* ============ Contact helpers ============ */
 function normalizePhone(p){
-  p = (p||'').replace(/[^\d+]/g,'');
+  p = String(p||'').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d+]/g,'');
   if(p.startsWith('+')) return p;
   if(p.startsWith('00')) return '+'+p.slice(2);
   if(p.startsWith('0')) return '+964'+p.slice(1);
@@ -3106,7 +3115,7 @@ function drillStudentsPaidMonth(){
 
 function drillTeachDueMonth(){
   const s = allStats();
-  const rows = (state.teachers || []).map(t => {
+  const rows = allTeachers().filter(t => !t.leftAt || getTeacherMonthData(t, s.curMonthName, s.curYear).totalDue > 0).map(t => {
     const mData = getTeacherMonthData(t, s.curMonthName, s.curYear);
     const statusHtml = mData.isPaid 
       ? '<span class="badge badge-green">✓ مسدد كاملاً</span>' 
@@ -3139,7 +3148,7 @@ function drillTeachDueMonth(){
 
 function drillTeachPaidMonth(){
   const s = allStats();
-  const rows = (state.teachers || []).filter(t => {
+  const rows = allTeachers().filter(t => {
     const mData = getTeacherMonthData(t, s.curMonthName, s.curYear);
     return mData.paid > 0;
   }).map(t => {
@@ -3166,7 +3175,7 @@ function drillTeachPaidMonth(){
 
 function drillTeachRemainingMonth(){
   const s = allStats();
-  const rows = (state.teachers || []).filter(t => {
+  const rows = allTeachers().filter(t => {
     const mData = getTeacherMonthData(t, s.curMonthName, s.curYear);
     return mData.remaining > 0;
   }).map(t => {
@@ -3237,11 +3246,11 @@ function drillStudentsRemaining(){
   drillListModal(`${terms().learnersDef} غير المسددين (المبلغ المتبقي)`, rows);
 }
 function drillTeachPaid(){
-  const rows = state.teachers.filter(t=>teacherTotals(t).paid>0).map(t=>({name:t.name, loc:t.phone||'—', amount:teacherTotals(t).paid}));
+  const rows = allTeachers().filter(t=>teacherTotals(t).paid>0).map(t=>({name:t.name, loc:t.phone||'—', amount:teacherTotals(t).paid}));
   drillListModal(`رواتب مدفوعة لـ ${terms().educatorsDef}`, rows);
 }
 function drillTeachRemaining(){
-  const rows = state.teachers.filter(t=>teacherTotals(t).remaining>0).map(t=>({name:t.name, loc:t.phone||'—', amount:teacherTotals(t).remaining}));
+  const rows = allTeachers().filter(t=>teacherTotals(t).remaining>0).map(t=>({name:t.name, loc:t.phone||'—', amount:teacherTotals(t).remaining}));
   drillListModal(`رواتب متبقية لـ ${terms().educatorsDef}`, rows);
 }
 function drillExpensesTotal(){
@@ -3667,7 +3676,8 @@ function commitEditStudent(id){
   saveState(); closeModal(); toast('تم التحديث'); render();
 }
 function deleteStudent(id){
-  if(!confirm(`هل أنت متأكد من حذف ${terms().learnerDef} وكل سجلات دفعاته؟`)) return;
+  const paid = studentPaid(state.students.find(x=>x.id===id) || {});
+  if(!confirm(`هل أنت متأكد من حذف ${terms().learnerDef} وكل سجلات دفعاته؟${paid > 0 ? `\nتنبيه: سدد ${fmtMoney(paid)}، وسيُطرح هذا المبلغ من واردات المدرسة وأرباحها.` : ''}`)) return;
   state.students = state.students.filter(x=>x.id!==id);
   saveState(); toast('تم الحذف'); render();
 }
@@ -3692,20 +3702,22 @@ function viewPayments(id){
       <div class="box">المسدد<b style="color:var(--green)">${fmtMoney(paid)}</b></div>
       <div class="box">المتبقي<b style="color:var(--red)">${fmtMoney(rem)}</b></div>
     </div>
+    ${oldDebtsHtml(s.id)}
     ${s.paymentType==='installment' ? `<div class="hint" style="margin-bottom:8px;">خطة الأقساط: ${planText}</div>`:''}
-    <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>القسط / الشهر</th><th>المبلغ</th><th>ملاحظة</th><th></th></tr></thead>
+    <div class="table-wrap"><table><thead><tr><th>رقم الوصل</th><th>التاريخ</th><th>القسط / الشهر</th><th>المبلغ</th><th>ملاحظة</th><th></th></tr></thead>
     <tbody>
       ${(s.payments||[]).slice().reverse().map(p=>`<tr>
-        <td>${fmtDate(p.date)}</td><td>${p.monthLabel||'—'}</td><td class="money">${fmtMoney(p.amount)}</td><td>${p.note||'—'}</td>
+        <td><b>${fmtReceiptNo(p.receiptNo)}</b></td><td>${fmtDate(p.date)}</td><td>${p.monthLabel||'—'}</td><td class="money">${fmtMoney(p.amount)}</td><td>${p.note||'—'}</td>
         <td>
           <div style="display:flex;gap:4px;justify-content:center;">
             <div class="icon-btn" onclick="printReceipt('${s.id}','${p.id}')" title="طباعة هذا الوصل">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6v-7Z"/></svg>
             </div>
             <div class="icon-btn danger" onclick="deletePayment('${s.id}','${p.id}')" title="حذف هذه الدفعة">✕</div>
+            ${receiptWaIcon(p.receiptNo)}
           </div>
         </td>
-      </tr>`).join('') || '<tr><td colspan="5" class="empty-row">لا توجد دفعات مسجلة بعد</td></tr>'}
+      </tr>`).join('') || '<tr><td colspan="6" class="empty-row">لا توجد دفعات مسجلة بعد</td></tr>'}
     </tbody></table></div>
   `, `<button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
       <button class="btn btn-green" onclick="closeModal();addPaymentModal('${s.id}')">إضافة دفعة</button>
@@ -3722,8 +3734,9 @@ function addPaymentModal(id){
   const labels = s.paymentType==='installment' ? monthLabels(s.months||0) : [];
   const plan = installmentPlan(s.totalFee, s.months||0);
   const paidMonths = (s.payments||[]).map(p=>p.monthLabel);
-  let firstUnpaidIndex = labels.findIndex(l=>!paidMonths.includes(l));
-  if(firstUnpaidIndex < 0) firstUnpaidIndex = 0;
+  const paidNums = new Set(paidMonths.map(installmentNo));
+  const isPaidInst = (l,i) => paidMonths.includes(l) || paidNums.has(i+1);
+  const firstUnpaidIndex = firstUnpaidInstallment(s, labels); // -1: كل الأقساط مسددة، فيبقى «بدون تحديد»
   const suggestedAmount = s.paymentType==='installment' ? (plan[firstUnpaidIndex] || studentRemaining(s) || 0) : '';
   openModal(`إضافة دفعة — ${s.fullName}`, `
     <div class="field-row">
@@ -3734,7 +3747,7 @@ function addPaymentModal(id){
     <div class="field"><label>القسط / الشهر</label>
       <select id="p_month" onchange="updatePaymentAmountFromInstallment('${id}')">
         <option value="">— بدون تحديد —</option>
-        ${labels.map((l,i)=>`<option value="${l}" data-amount="${plan[i]||0}" ${paidMonths.includes(l)?'disabled':''} ${i===firstUnpaidIndex?'selected':''}>${l} — ${fmtMoney(plan[i]||0)}${paidMonths.includes(l)?' (مسدد)':''}</option>`).join('')}
+        ${labels.map((l,i)=>`<option value="${l}" data-amount="${plan[i]||0}" ${isPaidInst(l,i)?'disabled':''} ${i===firstUnpaidIndex?'selected':''}>${l} — ${fmtMoney(plan[i]||0)}${isPaidInst(l,i)?' (مسدد)':''}</option>`).join('')}
       </select>
       <div class="hint">يتم اقتراح مبلغ القسط تلقائياً حسب عدد الأقساط المحدد للطالب.</div>
     </div>`:''}
@@ -3747,23 +3760,178 @@ function updatePaymentAmountFromInstallment(id){
   const amt = document.getElementById('p_amount');
   if(sel && amt && sel.selectedOptions[0]?.dataset.amount){ amt.value = sel.selectedOptions[0].dataset.amount; }
 }
+/* تنبيه قبل قبول مبلغ أكبر من المتبقي (كإضافة صفر بالخطأ) */
+function okIfOverpaid(amount, remaining, total){
+  if(!(Number(total) > 0) || amount <= remaining) return true;
+  return confirm(`تنبيه: المبلغ ${fmtMoney(amount)} أكبر من المتبقي ${fmtMoney(remaining)}.\nهل المبلغ صحيح وتريد حفظه؟`);
+}
 function commitAddPayment(id){
   const s = state.students.find(x=>x.id===id);
   const amount = Number(document.getElementById('p_amount').value);
   if(!amount || amount<=0){ toast('أدخل مبلغاً صحيحاً'); return; }
+  if(!okIfOverpaid(amount, studentRemaining(s), s.totalFee)) return;
   const payment = {
     id:uid(), date:document.getElementById('p_date').value||todayStr(),
     amount, note:document.getElementById('p_note').value.trim(),
     monthLabel: s.paymentType==='installment' ? (document.getElementById('p_month')?.value||'') : ''
   };
+  payment.receiptNo = nextReceiptNo();
   s.payments = s.payments||[]; s.payments.push(payment);
-  saveState(); closeModal(); toast('تم تسجيل الدفعة');
+  saveState(); closeModal(); toast(`تم تسجيل الدفعة، رقم الوصل ${fmtReceiptNo(payment.receiptNo)}`);
   printPaymentReceipt(s, payment);
   render();
 }
 
-/* Payment receipt (single) */
-function printPaymentReceipt(s, payment){
+/* ============================================================
+   ترقيم الوصولات والبحث عنها
+   • كل قيد مالي (دفعة طالب، راتب مدفوع، حافز، مصروف، وارد آخر) يأخذ رقماً ثابتاً receiptNo تلقائياً عند حفظه.
+   • وصل راتب شهر لم يُسجل بعد يُحفظ رقمه في t.receiptNos ثم ينتقل إلى القيد عند تسجيله.
+   • تسلسل واحد لكل الوصولات (state.receiptSeq) لا يعود إلى الوراء، فلا يتكرر رقم حتى بعد الحذف أو ختم السنة.
+============================================================ */
+function eachReceipt(cb){ // cb(type, record, owner, archive)؛ إذا أعادت true يتوقف المرور
+  const scan = (o, archive) => {
+    for(const s of o.students||[]) for(const p of s.payments||[]) if(cb('payment', p, s, archive)) return true;
+    for(const t of o.teachers||[]){
+      const seen = new Set();
+      for(const e of t.entries||[]){
+        const k = `${e.month}|${e.year||''}`; // الوصل يُطبع لأول قيد في الشهر
+        if(seen.has(k)) continue;
+        seen.add(k);
+        if(cb('salary', e, t, archive)) return true;
+      }
+      for(const b of t.bonuses||[]) if(cb('bonus', b, t, archive)) return true;
+    }
+    for(const e of o.expenses||[]) if(cb('expense', e, null, archive)) return true;
+    for(const x of o.incomes||[]) if(cb('income', x, null, archive)) return true;
+    return false;
+  };
+  for(const a of state.archives||[]) if(scan(a, a)) return;
+  scan({students:state.students, teachers:allTeachers(), expenses:state.expenses, incomes:state.incomes}, null);
+}
+function takeReservedSalaryNo(t, e){
+  const nos = t.receiptNos || {};
+  const k = Object.keys(nos).find(k => { const [m, y] = k.split('|'); return m === e.month && (!e.year || y === String(e.year)); });
+  if(!k) return 0;
+  const n = Number(nos[k]); delete nos[k]; return n;
+}
+function ensureReceiptNumbers(){
+  let max = Number(state.receiptSeq) || 0, count = 0;
+  const missing = [];
+  eachReceipt((type, r, owner) => {
+    if(Number(r.receiptNo) > 0){ max = Math.max(max, Number(r.receiptNo)); return; }
+    if(type === 'salary'){
+      const n = takeReservedSalaryNo(owner, r);
+      if(n){ r.receiptNo = n; max = Math.max(max, n); count++; return; }
+      if(!(Number(r.paidAmount) > 0)) return; // راتب مستحق لم يُدفع بعد
+    }
+    missing.push({r, d:String((type === 'salary' || type === 'bonus' ? r.paidDate : '') || r.date || ''), i:missing.length});
+  });
+  [{teachers:allTeachers()}, ...(state.archives||[])].forEach(o => (o.teachers||[]).forEach(t => Object.values(t.receiptNos||{}).forEach(n => { max = Math.max(max, Number(n)||0); })));
+  // القيود القديمة تُرقّم مرة واحدة حسب تاريخها
+  missing.sort((a,b) => a.d.localeCompare(b.d) || a.i - b.i).forEach(({r}) => { r.receiptNo = ++max; count++; });
+  state.receiptSeq = max;
+  return count;
+}
+function nextReceiptNo(){
+  ensureReceiptNumbers();
+  state.receiptSeq += 1;
+  return state.receiptSeq;
+}
+function fmtReceiptNo(n){ return Number(n) > 0 ? String(n).padStart(5, '0') : '—'; }
+
+const ORD_UNITS = ['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
+const ORD_UNITS_F = ['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'];
+const ORD_TENS = ['','','العشرون','الثلاثون','الأربعون','الخمسون','الستون','السبعون','الثمانون','التسعون'];
+function arabicOrdinal(n, feminine){
+  const U = feminine ? ORD_UNITS_F : ORD_UNITS;
+  if(n >= 1 && n <= 10) return U[n];
+  if(n < 1 || n > 99) return 'رقم ' + n;
+  const u = n % 10, first = feminine ? 'الحادية' : 'الحادي';
+  if(n < 20) return (u === 1 ? first : U[u]) + (feminine ? ' عشرة' : ' عشر');
+  const t = ORD_TENS[Math.floor(n/10)];
+  return u ? (u === 1 ? first : U[u]) + ' و' + t : t;
+}
+/* رقم القسط من بيانه: «القسط 3 - تشرين الثاني» أو «القسط الثالث» */
+function installmentNo(label){
+  const m = String(label||'').trim().match(/^القسط\s+(?:رقم\s+)?([0-9٠-٩]+)/);
+  if(m) return Number(m[1].replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const w = String(label||'').trim().match(/^القسط\s+(\S+)(\s+عشر)?/);
+  if(!w) return 0;
+  const i = ORD_UNITS.indexOf(w[1]);
+  return i > 0 && !w[2] ? i : 0;
+}
+function installmentName(label){
+  const n = installmentNo(label);
+  if(!n) return String(label||'').trim();
+  const rest = String(label).split(/\s[-–—]\s/).slice(1).join(' - ').trim();
+  return `القسط ${arabicOrdinal(n)}` + (rest ? ` - ${rest}` : '');
+}
+/* فهرس أول قسط غير مسدد، أو -1 إذا سُددت كل الأقساط */
+function firstUnpaidInstallment(s, labels){
+  const paid = (s.payments||[]).map(p => p.monthLabel), nums = new Set(paid.map(installmentNo));
+  return labels.findIndex((l,i) => !paid.includes(l) && !nums.has(i+1));
+}
+/* الدفعات حتى هذا الوصل (بترتيب إصدارها) */
+function paymentsUpTo(s, payment){
+  return (s.payments||[]).filter(p => p === payment || Number(p.receiptNo||0) <= Number(payment.receiptNo||0))
+    .sort((a,b) => Number(a.receiptNo||0) - Number(b.receiptNo||0));
+}
+
+/* أرقام الوصل كما كانت عند إصداره: يستعملها الوصل المطبوع ورسالة الواتساب معاً */
+function paymentReceiptData(s, payment){
+  const upTo = paymentsUpTo(s, payment);
+  const paid = upTo.reduce((a,p) => a + Number(p.amount||0), 0);
+  const total = Number(s.totalFee||0), rem = Math.max(0, total - paid);
+  const isInst = s.paymentType === 'installment';
+  const count = isInst ? Number(s.months||0) : 0;
+  const rowName = (p, i) => installmentName(p.monthLabel) || (isInst ? 'دفعة غير محددة القسط' : `الدفعة ${arabicOrdinal(i+1, true)}`);
+  const list = upTo.map((p,i) => ({p, name:rowName(p,i), n:isInst ? (installmentNo(p.monthLabel) || 999) : i}))
+    .sort((a,b) => a.n - b.n || Number(a.p.receiptNo) - Number(b.p.receiptNo));
+  const paidInst = new Set(list.map(x => installmentNo(x.p.monthLabel)).filter(n => n > 0 && n <= count)).size;
+  const current = list.find(x => x.p === payment);
+  return {list, total, paid, rem, isInst, count, paidInst, current};
+}
+/* ---------- إرسال الوصل عبر الواتساب (نص مرتب إلى ولي الأمر أو المدرس) ---------- */
+function receiptWaLink(no){
+  const r = findReceipt(no);
+  if(!r) return '';
+  const x = r.rec, line = (k, v) => `${k}: ${v}`, L = [];
+  let phone = '', head = 'وصل قبض', date = x && (x.date || x.paidDate);
+  if(r.type === 'payment'){
+    const s = r.owner, d = paymentReceiptData(s, x);
+    phone = s.phone;
+    L.push(line(terms().learnerDef, s.fullName), line('المبلغ المستلم', fmtMoney(x.amount)));
+    if(d.isInst || x.monthLabel) L.push(line('وذلك عن', d.current.name));
+    if(d.isInst || d.list.length > 1) L.push('', d.count ? `الأقساط المسددة: ${d.paidInst} من ${d.count}` : 'الدفعات:', ...d.list.map(y => `• ${y.name}: ${fmtMoney(y.p.amount)} بتاريخ ${fmtDate(y.p.date)}`), '');
+    L.push(line('المبلغ الكلي', fmtMoney(d.total)), line('مجموع المسدد', fmtMoney(d.paid)), line('المتبقي', fmtMoney(d.rem)));
+  } else if(r.type === 'salary'){
+    const m = getTeacherMonthData(r.owner, r.month, r.year);
+    if(!(m.paid > 0)) return '';
+    phone = r.owner.phone; head = 'وصل راتب'; date = m.paidDate;
+    L.push(line('الاسم', r.owner.name), line('راتب شهر', `${r.month} ${r.year||''}`), line('المستحق', fmtMoney(m.totalDue)), line('المستلم', fmtMoney(m.paid)), line('المتبقي', fmtMoney(m.remaining)));
+  } else if(r.type === 'bonus'){
+    phone = r.owner.phone; head = 'وصل حافز';
+    L.push(line('الاسم', r.owner.name), line('المبلغ', fmtMoney(x.amount)));
+  } else if(x.debt){
+    phone = x.debt.phone;
+    L.push(line(terms().learnerDef, x.debt.name), line('تسديد دين سنة', x.debt.year), line('المبلغ المستلم', fmtMoney(x.amount)), line('المتبقي من الدين', fmtMoney(Math.max(0, x.debt.before - Number(x.amount||0)))));
+  } else return '';
+  if(normalizePhone(phone).length < 9) return '';
+  if(r.type !== 'salary' && x.note && !x.debt) L.push(line('ملاحظة', x.note));
+  return waLink(phone, [`*${state.settings.schoolName||''}*`, `*${head} رقم ${fmtReceiptNo(no)}*`, line('التاريخ', fmtDate(date)), ...L, '', 'مع التحية والتقدير'].join('\n'));
+}
+const WA_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.8 14.3c-.2.6-1.2 1.2-1.7 1.3-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.5-3.9-4.6-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.2.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.4.2.5.7 1.8.8 1.9.1.1.1.3 0 .5-.1.2-.1.3-.3.5-.1.2-.3.4-.4.5-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.5 1.5.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.3.4-.2.6-.1.2.1 1.5.7 1.8.8.3.1.5.2.5.3.1.2.1.6-.1 1.1Z"/></svg>';
+function receiptWaIcon(no){
+  const u = receiptWaLink(no);
+  return u ? `<a class="icon-btn wa" title="إرسال الوصل عبر الواتساب" href="${escapeHtml(u)}" target="_blank" rel="noopener">${WA_ICON}</a>` : '';
+}
+function receiptWaButton(no, cls){
+  const u = receiptWaLink(no);
+  return u ? `<a class="btn ${cls||''}" style="background:#1FA855;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;" href="${escapeHtml(u)}" target="_blank" rel="noopener">${WA_ICON} إرسال بالواتساب</a>` : '';
+}
+
+/* وصل قبض دفعة. archive: السنة المؤرشفة عند إعادة طباعة وصل قديم */
+function printPaymentReceipt(s, payment, archive){
   if(typeof s === 'string'){
     s = (state.students || []).find(x => x.id === s);
   }
@@ -3772,24 +3940,36 @@ function printPaymentReceipt(s, payment){
     payment = (s.payments || []).find(p => p.id === payment) || ((s.payments && s.payments.length) ? s.payments[s.payments.length - 1] : null);
   }
   if(!payment) return;
-  const rem = studentRemaining(s);
+  if(!payment.receiptNo && ensureReceiptNumbers()) saveState();
+  const {list, total, paid, rem, isInst, count, paidInst, current} = paymentReceiptData(s, payment);
+  const stage = ((archive ? archive.stages : state.stages) || []).find(x => x.id === s.stageId);
+  const section = stage && (stage.sections||[]).find(x => x.id === s.sectionId);
+  const hl = 'background:#FFF4CF !important;font-weight:900;';
+  const table = (isInst || list.length > 1) ? `
+    <table class="print-table" style="margin-top:14px;">
+      <thead><tr><th>${isInst ? 'القسط' : 'الدفعة'}</th><th>المبلغ المدفوع</th><th>تاريخ الدفع</th><th>رقم الوصل</th></tr></thead>
+      <tbody>${list.map(x => { const st = x.p === payment ? ` style="${hl}"` : ''; return `<tr>
+        <td${st}>${escapeHtml(x.name)}${x.p === payment ? ' (هذا الوصل)' : ''}</td><td${st}>${fmtMoney(x.p.amount)}</td><td${st}>${fmtDate(x.p.date)}</td><td${st}>${fmtReceiptNo(x.p.receiptNo)}</td>
+      </tr>`; }).join('')}</tbody>
+    </table>` : '';
   const html = `
   <div class="print-sheet">
-    ${printReportHeader('وصل قبض')}
+    ${printReportHeader('وصل قبض', {no:payment.receiptNo, date:payment.date, year:archive && archive.year})}
     <div class="print-body">
     <div class="print-title">إيصال استلام مبلغ</div>
     <div class="print-meta">
-      <div>${terms().learnerDef}: <b>${s.fullName}</b></div>
-      <div>المرحلة: <b>${stageName(s.stageId)} / ${sectionName(s.stageId,s.sectionId)}</b></div>
-      <div>التاريخ: <b>${fmtDate(payment.date)}</b></div>
+      <div>${terms().learnerDef}: <b>${escapeHtml(s.fullName)}</b></div>
+      <div>المرحلة: <b>${escapeHtml(stage ? stage.name : '—')} / ${escapeHtml(section ? section.name : '—')}</b></div>
     </div>
-    ${payment.monthLabel?`<div class="print-meta"><div>عن القسط / الشهر: <b>${payment.monthLabel}</b></div></div>`:''}
+    ${isInst || payment.monthLabel ? `<div class="print-meta"><div>وذلك عن: <b>${escapeHtml(current.name)}</b></div>${count ? `<div>الأقساط المسددة: <b>${paidInst} من ${count}</b></div>` : ''}</div>` : ''}
     <div class="print-summary">
       <div class="box">المبلغ المستلم<b>${fmtMoney(payment.amount)}</b></div>
-      <div class="box">إجمالي المسدد<b>${fmtMoney(studentPaid(s))}</b></div>
+      <div class="box">المبلغ الكلي<b>${fmtMoney(total)}</b></div>
+      <div class="box">مجموع المسدد<b>${fmtMoney(paid)}</b></div>
       <div class="box">المتبقي<b>${fmtMoney(rem)}</b></div>
     </div>
-    ${payment.note?`<p>ملاحظة: ${payment.note}</p>`:''}
+    ${table}
+    ${payment.note?`<p style="margin-top:12px;">ملاحظة: ${escapeHtml(payment.note)}</p>`:''}
     </div>
     ${printReportFooter('توقيع المستلم<br>___________')}
   </div>`;
@@ -3800,10 +3980,96 @@ function printReceipt(s, payment){
   printPaymentReceipt(s, payment);
 }
 
+/* ---------- البحث برقم الوصل ---------- */
+function parseReceiptQuery(q){
+  const t = String(q||'').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).trim();
+  const m = t.match(/^(?:(?:رقم|وصل|الوصل|#)\s*)*([0-9]{1,9})$/);
+  return m ? Number(m[1]) : 0;
+}
+function findReceipt(no){
+  no = Number(no); if(!(no > 0)) return null;
+  let found = null;
+  eachReceipt((type, rec, owner, archive) => {
+    if(Number(rec.receiptNo) !== no) return false;
+    found = {type, rec, owner, archive, month:rec.month, year:rec.year}; return true;
+  });
+  if(found) return found;
+  for(const o of [null, ...(state.archives||[])]) for(const t of (o ? o.teachers||[] : allTeachers())) for(const k of Object.keys(t.receiptNos||{})) if(Number(t.receiptNos[k]) === no){
+    const [month, year] = k.split('|');
+    return {type:'salary', rec:null, owner:t, month, year, archive:o};
+  }
+  return null;
+}
+/* وصل صرف (مشتريات ومصروفات / حافز) أو وصل قبض (وارد آخر) */
+function printVoucher(type, rec, owner, archive){
+  if(!rec) return;
+  if(!rec.receiptNo && ensureReceiptNumbers()) saveState();
+  const V = {
+    expense:{head:'وصل صرف', title:'وصل صرف مشتريات ومصروفات', label:'المادة / البند', name:rec.name, amount:rec.price, sign:'توقيع المستلم<br>___________'},
+    income:{head:'وصل قبض', title:'وصل قبض وارد آخر', label:'مصدر الوارد', name:rec.source||'وارد آخر', amount:rec.amount, sign:'توقيع المستلم<br>___________'},
+    bonus:{head:'وصل صرف', title:'وصل صرف حافز / مكافأة', label:`اسم ${terms().educatorDef}`, name:owner && owner.name, amount:rec.amount, sign:`توقيع المستلم<br>___________`}
+  }[type];
+  const debt = type === 'income' ? rec.debt : null;
+  if(debt) Object.assign(V, {title:`وصل قبض دين سابق — سنة ${escapeHtml(debt.year)}`, label:terms().learnerDef, name:debt.name});
+  doPrint(`
+  <div class="print-sheet">
+    ${printReportHeader(V.head, {no:rec.receiptNo, date:rec.date || rec.paidDate, year:archive && archive.year})}
+    <div class="print-body">
+    <div class="print-title">${V.title}</div>
+    <table class="print-table" style="margin-top:14px;">
+      <thead><tr><th>${V.label}</th><th>المبلغ</th><th>ملاحظة</th></tr></thead>
+      <tbody><tr><td><b>${escapeHtml(V.name||'—')}</b></td><td>${fmtMoney(V.amount)}</td><td>${escapeHtml(rec.note||'—')}</td></tr></tbody>
+    </table>
+    <div class="print-summary"><div class="box">${type === 'income' ? 'المبلغ المستلم' : 'المبلغ المصروف'}<b>${fmtMoney(V.amount)}</b></div>${debt ? `<div class="box">الدين قبل التسديد<b>${fmtMoney(debt.before)}</b></div><div class="box">المتبقي من الدين<b>${fmtMoney(Math.max(0, debt.before - Number(rec.amount||0)))}</b></div>` : ''}</div>
+    </div>
+    ${printReportFooter(V.sign)}
+  </div>`);
+}
+function printReceiptByNo(no){
+  const r = findReceipt(no);
+  if(!r){ toast('لا يوجد وصل بهذا الرقم'); return; }
+  closeGlobalSearch();
+  if(r.type === 'payment') printPaymentReceipt(r.owner, r.rec, r.archive);
+  else if(r.type === 'salary') printSalaryReceipt(r.owner, r.month, r.year, r.archive);
+  else printVoucher(r.type, r.rec, r.owner, r.archive);
+}
+function receiptBtn(no){
+  return `<div class="icon-btn" title="طباعة الوصل" onclick="printReceiptByNo(${Number(no)||0})"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6v-7Z"/></svg></div>`;
+}
+function receiptSearchCard(q){
+  const no = parseReceiptQuery(q);
+  if(!no) return '';
+  if(ensureReceiptNumbers()) saveState();
+  const r = findReceipt(no);
+  const title = `<div class="search-section-title">🧾 الوصل رقم ${fmtReceiptNo(no)}</div>`;
+  if(!r) return no <= state.receiptSeq ? title + '<div class="search-result-card" style="color:var(--text-soft);font-weight:700;">هذا الوصل كان مسجلاً ثم حُذف قيده.</div>' : '';
+  const x = r.rec, md = r.type === 'salary' ? getTeacherMonthData(r.owner, r.month, r.year) : null;
+  const [kind, name, what, date, amount] = {
+    payment:() => ['وصل قبض', r.owner.fullName, installmentName(x.monthLabel) || (r.owner.paymentType === 'installment' ? 'دفعة غير محددة القسط' : 'دفعة نقدية'), x.date, x.amount],
+    salary:() => ['وصل راتب', r.owner.name, `راتب شهر ${r.month} ${r.year ? `(${r.year})` : ''}`, md.paidDate, md.paid],
+    bonus:() => ['وصل حافز', r.owner.name, 'حافز / مكافأة', x.date || x.paidDate, x.amount],
+    expense:() => ['وصل صرف', x.name, 'مشتريات ومصروفات', x.date, x.price],
+    income:() => ['وصل قبض', x.debt ? x.debt.name : (x.source || 'وارد آخر'), x.debt ? `دين سابق من سنة ${x.debt.year}` : 'واردات أخرى', x.date, x.amount]
+  }[r.type]();
+  const out = r.type === 'payment' || r.type === 'income' ? 'var(--green)' : 'var(--red)';
+  return title + `
+    <div class="search-result-card" style="border-color:var(--gold);">
+      <div style="font-size:16px;font-weight:900;color:var(--navy);">${escapeHtml(name)}
+        <span class="badge badge-gold" style="font-size:11px;">${kind}</span>
+        ${r.archive ? `<span class="badge badge-teal" style="font-size:11px;">سنة ${escapeHtml(r.archive.year)}</span>` : ''}
+      </div>
+      <div style="font-size:13px;color:var(--text-soft);margin:6px 0 10px;line-height:1.9;">
+        ${escapeHtml(what)} | التاريخ: <b>${fmtDate(date)}</b> | المبلغ: <b style="color:${out};">${fmtMoney(amount)}</b>
+      </div>
+      <button type="button" class="btn btn-sm btn-gold" onclick="printReceiptByNo(${no})" style="padding:7px 16px;font-size:13px;font-weight:800;justify-content:center;">عرض الوصل وطباعته</button>
+      ${receiptWaButton(no, 'btn-sm')}
+    </div>`;
+}
+
 function printStudentReport(id){
   const s = state.students.find(x=>x.id===id);
   const paid = studentPaid(s), rem = studentRemaining(s);
-  const rows = (s.payments||[]).map(p=>`<tr><td>${fmtDate(p.date)}</td><td>${p.monthLabel||'—'}</td><td>${fmtMoney(p.amount)}</td><td>${p.note||'—'}</td></tr>`).join('') || `<tr><td colspan="4">لا توجد دفعات</td></tr>`;
+  const rows = (s.payments||[]).map(p=>`<tr><td>${fmtReceiptNo(p.receiptNo)}</td><td>${fmtDate(p.date)}</td><td>${p.monthLabel||'—'}</td><td>${fmtMoney(p.amount)}</td><td>${p.note||'—'}</td></tr>`).join('') || `<tr><td colspan="5">لا توجد دفعات</td></tr>`;
   const html = `
   <div class="print-sheet">
     ${printReportHeader(`تقرير أقساط ${terms().learner}`)}
@@ -3817,7 +4083,7 @@ function printStudentReport(id){
     <div class="print-meta"><div>نوع الدفع: <b>${s.paymentType==='installment'?('أقساط — '+(s.months||0)+' قسط'):'نقداً'}</b></div>
     <div>تاريخ الطباعة: <b>${fmtDate(todayStr())}</b></div></div>
     <table class="print-table">
-      <thead><tr><th>التاريخ</th><th>القسط / الشهر</th><th>المبلغ المسدد</th><th>ملاحظة</th></tr></thead>
+      <thead><tr><th>رقم الوصل</th><th>التاريخ</th><th>القسط / الشهر</th><th>المبلغ المسدد</th><th>ملاحظة</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
     <div class="print-summary">
@@ -4014,7 +4280,7 @@ function viewTeachers(){
 
   const monthlyDue = state.teachers.reduce((a,t)=>a+Number(t.monthlySalary||0),0);
   let totalPaidAll = 0, totalRemAll = 0, totalBonusAll = 0;
-  state.teachers.forEach(t=>{
+  allTeachers().forEach(t=>{
     const tt = teacherTotals(t);
     totalPaidAll += tt.paid;
     totalRemAll += tt.remaining;
@@ -4093,6 +4359,7 @@ function viewTeachers(){
   </div>
 
   <div id="teachersTableContainer">${teachersViewMode === 'monthly' ? renderMonthlyPayrollTable(teachersList, months) : renderTeachersSummaryTable(teachersList)}</div>
+  ${leftTeachersHtml()}
   `;
 }
 
@@ -4363,6 +4630,7 @@ function openMonthSalaryModal(tid, monthName, year){
       <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6v-7Z"/></svg>
       طباعة وصل الراتب
     </button>
+    ${mData.entry ? receiptWaButton(mData.entry.receiptNo) : ''}
     <button class="btn btn-gold" onclick="commitSaveMonthSalary('${t.id}', '${monthName}', '${year}')">
       حفظ وتسجيل الراتب
     </button>
@@ -4392,6 +4660,7 @@ function commitSaveMonthSalary(tid, monthName, year){
   const due = Number(document.getElementById('ms_due').value) || 0;
   const incentive = Number(document.getElementById('ms_incentive').value) || 0;
   const paid = Number(document.getElementById('ms_paid').value) || 0;
+  if(!okIfOverpaid(paid, due + incentive, due + incentive)) return;
   const date = document.getElementById('ms_date').value || todayStr();
   const note = document.getElementById('ms_note').value.trim();
 
@@ -4526,14 +4795,26 @@ function commitDisburseAllMonth(){
    PRINTING: SALARY RECEIPT & PAYROLL SHEET
 ============================================================ */
 
-function printSalaryReceipt(tid, monthName, year){
-  const t = state.teachers.find(x => x.id === tid);
+function printSalaryReceipt(tid, monthName, year, archive){
+  const t = typeof tid === 'object' ? tid : state.teachers.find(x => x.id === tid);
   if(!t) return;
   const mData = getTeacherMonthData(t, monthName, year);
+  // القيد المسجل يحمل رقمه؛ وإن لم يُسجل راتب الشهر بعد يُحجز له رقم
+  let receiptNo = mData.entry && mData.entry.receiptNo;
+  if(!receiptNo){
+    const rKey = `${monthName}|${year}`;
+    if(!t.receiptNos) t.receiptNos = {};
+    receiptNo = t.receiptNos[rKey];
+    if(!receiptNo){
+      receiptNo = nextReceiptNo();
+      if(mData.entry) mData.entry.receiptNo = receiptNo; else t.receiptNos[rKey] = receiptNo;
+      saveState();
+    }
+  }
 
   const html = `
   <div class="print-sheet">
-    ${printReportHeader(`وصل استلام راتب — شهر ${monthName}`)}
+    ${printReportHeader(`وصل استلام راتب — شهر ${monthName}`, {no:receiptNo, date:mData.paidDate || todayStr(), year:archive && archive.year})}
     <div class="print-body">
       <div class="print-title">وصل استلام مستحقات وراتب شهري</div>
       
@@ -4750,11 +5031,35 @@ function commitEditTeacher(id){
 }
 
 function deleteTeacher(id){
-  if(!confirm('هل أنت متأكد من حذف هذا السجل نهائياً؟')) return;
+  const t = state.teachers.find(x=>x.id===id);
+  if(!t) return;
+  const paid = teacherTotals(t).paid;
+  if(paid > 0){
+    if(!confirm(`${t.name} استلم رواتب وحوافز مجموعها ${fmtMoney(paid)}.\nسيُزال اسمه من قائمة الكادر، وتبقى رواتبه المدفوعة محفوظة في الحسابات والأرباح والوصولات. متابعة؟`)) return;
+    state.leftTeachers = state.leftTeachers || [];
+    state.leftTeachers.push({...t, leftAt:todayStr(), leftSalary:t.monthlySalary, monthlySalary:0});
+  } else if(!confirm('هل أنت متأكد من حذف هذا السجل نهائياً؟')) return;
   state.teachers = state.teachers.filter(x=>x.id!==id);
-  saveState(); toast('تم الحذف'); render();
+  saveState(); toast(paid > 0 ? 'أُزيل من الكادر وبقيت رواتبه في الحسابات' : 'تم الحذف'); render();
 }
 
+function restoreTeacher(id){
+  const t = (state.leftTeachers||[]).find(x=>x.id===id);
+  if(!t) return;
+  state.leftTeachers = state.leftTeachers.filter(x=>x.id!==id);
+  const {leftAt, leftSalary, ...rest} = t;
+  state.teachers.push({...rest, monthlySalary:Number(leftSalary)||0});
+  saveState(); toast('عاد إلى قائمة الكادر'); render();
+}
+function leftTeachersHtml(){
+  const list = state.leftTeachers || [];
+  if(!list.length) return '';
+  return `<div class="section-title">تركوا العمل هذه السنة (${list.length})</div>
+  <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>تاريخ الإزالة</th><th>المدفوع له</th><th>المتبقي له</th><th></th></tr></thead><tbody>
+  ${list.map(t=>{ const tt = teacherTotals(t); return `<tr><td>${escapeHtml(t.name)}</td><td>${fmtDate(t.leftAt)}</td><td class="money" style="color:var(--green)">${fmtMoney(tt.paid)}</td><td class="money">${fmtMoney(tt.remaining)}</td>
+    <td><button class="btn btn-sm btn-outline" onclick="restoreTeacher('${t.id}')">إعادة إلى الكادر</button></td></tr>`; }).join('')}
+  </tbody></table></div><div class="hint">رواتبهم المدفوعة محسوبة ضمن حسابات السنة وأرباحها.</div>`;
+}
 function viewTeacherEntries(id){
   const t = state.teachers.find(x=>x.id===id);
   const tt = teacherTotals(t);
@@ -4811,12 +5116,12 @@ function viewTeacherEntries(id){
     </table></div>
 
     <div style="font-weight:800;color:var(--navy);margin:16px 0 8px;">الحوافز والمكافآت الإضافية المسجلة منفصلة</div>
-    <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th><th></th></tr></thead>
+    <div class="table-wrap"><table><thead><tr><th>رقم الوصل</th><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th><th></th></tr></thead>
     <tbody>
     ${(t.bonuses||[]).slice().reverse().map(b=>`<tr>
-      <td>${fmtDate(b.date)}</td><td class="money">${fmtMoney(b.amount)}</td><td>${b.note||'—'}</td>
-      <td><div class="icon-btn danger" onclick="deleteBonus('${t.id}','${b.id}')">✕</div></td>
-    </tr>`).join('') || '<tr><td colspan="4" class="empty-row">لا توجد حوافز إضافية منفصلة</td></tr>'}
+      <td><b>${fmtReceiptNo(b.receiptNo)}</b></td><td>${fmtDate(b.date)}</td><td class="money">${fmtMoney(b.amount)}</td><td>${b.note||'—'}</td>
+      <td><div class="actions-cell">${receiptBtn(b.receiptNo)}<div class="icon-btn danger" onclick="deleteBonus('${t.id}','${b.id}')">✕</div></div></td>
+    </tr>`).join('') || '<tr><td colspan="5" class="empty-row">لا توجد حوافز إضافية منفصلة</td></tr>'}
     </tbody></table></div>
   `, `
     <button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
@@ -5038,12 +5343,12 @@ function viewExpenses(){
   </div>
   <div class="section-title">قائمة مصروفات ${monthTitle(sel)}</div>
   <div class="table-wrap"><table>
-    <thead><tr><th>اسم المادة</th><th>السعر</th><th>التاريخ</th><th>ملاحظة</th><th></th></tr></thead>
+    <thead><tr><th>رقم الوصل</th><th>اسم المادة</th><th>السعر</th><th>التاريخ</th><th>ملاحظة</th><th></th></tr></thead>
     <tbody>
     ${list.map(e=>`<tr>
-      <td>${escapeHtml(e.name)}</td><td class="money">${fmtMoney(e.price)}</td><td>${fmtDate(e.date)}</td><td>${escapeHtml(e.note||'—')}</td>
-      <td><div class="icon-btn danger" onclick="deleteExpense('${e.id}')">✕</div></td>
-    </tr>`).join('') || `<tr><td colspan="5" class="empty-row">لا توجد مصروفات مسجلة${sel==='all'?'':' في '+monthTitle(sel)}</td></tr>`}
+      <td><b>${fmtReceiptNo(e.receiptNo)}</b></td><td>${escapeHtml(e.name)}</td><td class="money">${fmtMoney(e.price)}</td><td>${fmtDate(e.date)}</td><td>${escapeHtml(e.note||'—')}</td>
+      <td><div class="actions-cell">${receiptBtn(e.receiptNo)}<div class="icon-btn danger" onclick="deleteExpense('${e.id}')">✕</div></div></td>
+    </tr>`).join('') || `<tr><td colspan="6" class="empty-row">لا توجد مصروفات مسجلة${sel==='all'?'':' في '+monthTitle(sel)}</td></tr>`}
     </tbody>
   </table></div>
   <div class="section-title">ملخص المصروفات لكل شهر</div>
@@ -5068,7 +5373,7 @@ function commitAddExpense(){
   const exDate = document.getElementById('ex_date').value||todayStr();
   state.expenses.push({id:uid(), name, price, date:exDate, note:document.getElementById('ex_note').value.trim()});
   if(expensesMonthFilter && expensesMonthFilter !== 'all') expensesMonthFilter = recordMonthKey(exDate);
-  saveState(); closeModal(); toast('تمت الإضافة'); render();
+  saveState(); closeModal(); toast(`تمت الإضافة، رقم الوصل ${fmtReceiptNo(state.expenses[state.expenses.length-1].receiptNo)}`); render();
 }
 function deleteExpense(id){
   if(!confirm('حذف هذا المصروف؟')) return;
@@ -5080,14 +5385,14 @@ function printExpensesReport(){
   const list = filterByMonth(state.expenses, sel).reverse();
   const total = list.reduce((a,e)=>a+Number(e.price||0),0);
   const title = sel === 'all' ? 'تقرير المصروفات العام' : `تقرير مصروفات ${monthTitle(sel)}`;
-  const rows = list.map(e=>`<tr><td>${escapeHtml(e.name)}</td><td>${fmtMoney(e.price)}</td><td>${fmtDate(e.date)}</td><td>${escapeHtml(e.note||'—')}</td></tr>`).join('') || '<tr><td colspan="4">لا توجد مصروفات</td></tr>';
+  const rows = list.map(e=>`<tr><td>${fmtReceiptNo(e.receiptNo)}</td><td>${escapeHtml(e.name)}</td><td>${fmtMoney(e.price)}</td><td>${fmtDate(e.date)}</td><td>${escapeHtml(e.note||'—')}</td></tr>`).join('') || '<tr><td colspan="5">لا توجد مصروفات</td></tr>';
   const html = `
   <div class="print-sheet">
     ${printReportHeader('تقرير المصروفات')}
     <div class="print-body">
     <div class="print-title">${title}</div>
     <div class="print-meta"><div>تاريخ الطباعة: <b>${fmtDate(todayStr())}</b></div><div>عدد البنود: <b>${list.length}</b></div></div>
-    <table class="print-table"><thead><tr><th>اسم المادة</th><th>السعر</th><th>التاريخ</th><th>ملاحظة</th></tr></thead><tbody>${rows}</tbody></table>
+    <table class="print-table"><thead><tr><th>رقم الوصل</th><th>اسم المادة</th><th>السعر</th><th>التاريخ</th><th>ملاحظة</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="print-summary"><div class="box">الإجمالي<b>${fmtMoney(total)}</b></div></div>
     </div>
     ${printReportFooter('أمين الصندوق<br>___________')}
@@ -5140,15 +5445,16 @@ function viewIncomes(){
   </div>
   <div class="section-title">قائمة واردات ${monthTitle(sel)}</div>
   <div class="table-wrap"><table>
-    <thead><tr><th>مصدر الوارد</th><th>المبلغ</th><th>التاريخ</th><th>ملاحظة</th><th></th></tr></thead>
+    <thead><tr><th>رقم الوصل</th><th>مصدر الوارد</th><th>المبلغ</th><th>التاريخ</th><th>ملاحظة</th><th></th></tr></thead>
     <tbody>
     ${list.map(x=>`<tr>
-      <td><b>${escapeHtml(x.source||'وارد آخر')}</b></td><td class="money" style="color:var(--green)">${fmtMoney(x.amount)}</td><td>${fmtDate(x.date)}</td><td>${escapeHtml(x.note||'—')}</td>
+      <td><b>${fmtReceiptNo(x.receiptNo)}</b></td><td><b>${escapeHtml(x.source||'وارد آخر')}</b></td><td class="money" style="color:var(--green)">${fmtMoney(x.amount)}</td><td>${fmtDate(x.date)}</td><td>${escapeHtml(x.note||'—')}</td>
       <td><div class="actions-cell">
+        ${receiptBtn(x.receiptNo)}
         <div class="icon-btn" title="تعديل" onclick="incomeModal('${x.id}')"><svg viewBox="0 0 24 24" stroke-width="2"><path d="m17 3 4 4L9 19l-4 1 1-4L17 3Z"/></svg></div>
         <div class="icon-btn danger" title="حذف" onclick="deleteIncome('${x.id}')">✕</div>
       </div></td>
-    </tr>`).join('') || `<tr><td colspan="5" class="empty-row">لا توجد واردات مسجلة${sel==='all'?'':' في '+monthTitle(sel)}</td></tr>`}
+    </tr>`).join('') || `<tr><td colspan="6" class="empty-row">لا توجد واردات مسجلة${sel==='all'?'':' في '+monthTitle(sel)}</td></tr>`}
     </tbody>
   </table></div>
   <div class="section-title">ملخص الواردات لكل شهر</div>
@@ -5191,7 +5497,7 @@ function commitIncome(id){
   const x = id ? state.incomes.find(i=>i.id===id) : null;
   if(x) Object.assign(x, data); else state.incomes.push({id:uid(), ...data});
   if(incomesMonthFilter && incomesMonthFilter !== 'all') incomesMonthFilter = recordMonthKey(data.date);
-  saveState(); closeModal(); toast(x ? 'تم تعديل الوارد' : 'تمت إضافة الوارد'); render();
+  saveState(); closeModal(); toast(x ? 'تم تعديل الوارد' : `تمت إضافة الوارد، رقم الوصل ${fmtReceiptNo(state.incomes[state.incomes.length-1].receiptNo)}`); render();
 }
 function deleteIncome(id){
   if(!confirm('حذف هذا الوارد؟')) return;
@@ -5202,14 +5508,14 @@ function printIncomesReport(){
   const sel = incomesMonthFilter || 'all';
   const list = filterByMonth(state.incomes, sel).reverse();
   const title = sel === 'all' ? 'تقرير الواردات الأخرى العام' : `تقرير الواردات الأخرى — ${monthTitle(sel)}`;
-  const rows = list.map(x=>`<tr><td>${escapeHtml(x.source||'وارد آخر')}</td><td>${fmtMoney(x.amount)}</td><td>${fmtDate(x.date)}</td><td>${escapeHtml(x.note||'—')}</td></tr>`).join('') || '<tr><td colspan="4">لا توجد واردات</td></tr>';
+  const rows = list.map(x=>`<tr><td>${fmtReceiptNo(x.receiptNo)}</td><td>${escapeHtml(x.source||'وارد آخر')}</td><td>${fmtMoney(x.amount)}</td><td>${fmtDate(x.date)}</td><td>${escapeHtml(x.note||'—')}</td></tr>`).join('') || '<tr><td colspan="5">لا توجد واردات</td></tr>';
   doPrint(`
   <div class="print-sheet">
     ${printReportHeader('تقرير الواردات الأخرى')}
     <div class="print-body">
     <div class="print-title">${title}</div>
     <div class="print-meta"><div>تاريخ الطباعة: <b>${fmtDate(todayStr())}</b></div><div>عدد القيود: <b>${list.length}</b></div></div>
-    <table class="print-table"><thead><tr><th>مصدر الوارد</th><th>المبلغ</th><th>التاريخ</th><th>ملاحظة</th></tr></thead><tbody>${rows}</tbody></table>
+    <table class="print-table"><thead><tr><th>رقم الوصل</th><th>مصدر الوارد</th><th>المبلغ</th><th>التاريخ</th><th>ملاحظة</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="print-summary">${incomesBySource(list).map(x=>`<div class="box">${escapeHtml(x.name)}<b>${fmtMoney(x.total)}</b></div>`).join('')}<div class="box">الإجمالي<b>${fmtMoney(sumIncomes(list))}</b></div></div>
     </div>
     ${printReportFooter('أمين الصندوق<br>___________')}
@@ -5302,7 +5608,7 @@ function availableAccountYears(){
   state.students.forEach(st=>(st.payments||[]).forEach(p=>{ const y=getRecordYear(p.date); if(y) years.add(y); }));
   state.expenses.forEach(e=>{ const y=getRecordYear(e.date); if(y) years.add(y); });
   (state.incomes||[]).forEach(x=>{ const y=getRecordYear(x.date); if(y) years.add(y); });
-  state.teachers.forEach(t=>{
+  allTeachers().forEach(t=>{
     (t.entries||[]).forEach(e=>{ const y=getRecordYear(e.paidDate)||String(e.year||''); if(y) years.add(y); });
     (t.bonuses||[]).forEach(b=>{ const y=getRecordYear(b.paidDate)||getRecordYear(b.date); if(y) years.add(y); });
   });
@@ -5387,15 +5693,88 @@ function summaryFromCollections(year, students, teachers, expenses, filterByYear
   return { year, studentRevenue, otherIncomeTotal, totalRevenue, salariesTotal, purchasesTotal, totalExpenses, profit, studentRows, incomeRows, salaryRows, purchaseRows };
 }
 
+/* السنة الحالية المفتوحة (أو سنة ميلادية تقع ضمنها): للعرض فقط ولا تُحذف من هذا القسم */
+function isOpenYear(year){
+  year = String(year);
+  if((state.archives||[]).some(a=>String(a.year)===year)) return false;
+  const cur = String(state.settings.academicYear || currentAcademicYear());
+  return year === cur || (cur.match(/\d{4}/g)||[]).includes(year);
+}
 function yearAccountsSummary(year){
   year = String(year);
   const archive = (state.archives||[]).find(a=>String(a.year)===year);
   if(archive){
     const sum = summaryFromCollections(year, archive.students||[], archive.teachers||[], archive.expenses||[], false, archive.incomes||[]);
     sum.archived = true; sum.closedAt = archive.closedAt; sum.startDate = archive.startDate;
+    sum.debts = archiveDebts(archive);
     return sum;
   }
-  return summaryFromCollections(year, state.students, state.teachers, state.expenses, true, state.incomes||[]);
+  const whole = year === String(state.settings.academicYear || ''); // السنة الدراسية الحالية كاملة
+  return summaryFromCollections(year, state.students, allTeachers(), state.expenses, !whole, state.incomes||[]);
+}
+
+/* ---------- ديون السنوات المختومة ----------
+   المتبقي = رسوم السنة − ما سُدد فيها − ما سُدد لاحقاً. التسديد اللاحق وارد في السنة الحالية يحمل debt:{year, studentId}،
+   فحذف ذلك الوارد أو تعديله يعيد الدين تلقائياً. */
+function debtPaidLater(year){
+  const m = {};
+  [state, ...(state.archives||[])].forEach(o => (o.incomes||[]).forEach(x => {
+    if(x.debt && String(x.debt.year) === String(year)) m[x.debt.studentId] = (m[x.debt.studentId]||0) + Number(x.amount||0);
+  }));
+  return m;
+}
+function archiveDebts(archive){
+  const later = debtPaidLater(archive.year);
+  return (archive.students||[]).map(st => ({st, paid:studentPaid(st) + (later[st.id]||0), remaining:Math.max(0, studentRemaining(st) - (later[st.id]||0))}))
+    .filter(d => d.remaining > 0);
+}
+function sumDebts(list){ return (list||[]).reduce((a,d) => a + d.remaining, 0); }
+function studentOldDebts(id){
+  const out = [];
+  (state.archives||[]).forEach(a => {
+    const st = (a.students||[]).find(x => x.id === id);
+    if(!st || studentRemaining(st) <= 0) return;
+    const rem = studentRemaining(st) - (debtPaidLater(a.year)[id]||0);
+    if(rem > 0) out.push({year:String(a.year), remaining:rem});
+  });
+  return out;
+}
+function oldDebtsHtml(id){
+  return studentOldDebts(id).map(d => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:1.5px solid var(--red);border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:800;font-size:13px;">
+    <span style="color:var(--red);">دين سابق من سنة ${escapeHtml(d.year)}: ${fmtMoney(d.remaining)}</span>
+    <button type="button" class="btn btn-sm btn-green" onclick="closeGlobalSearch();collectDebtModal('${attrSafe(d.year)}','${id}')">تسديد الدين</button></div>`).join('');
+}
+function findDebt(year, id){
+  const a = (state.archives||[]).find(x => String(x.year) === String(year));
+  return a ? archiveDebts(a).find(d => d.st.id === id) : null;
+}
+function collectDebtModal(year, id){
+  const d = findDebt(year, id);
+  if(!d){ toast('لا يوجد دين متبقٍ'); return; }
+  openModal(`تسديد دين سابق — ${escapeHtml(d.st.fullName)}`, `
+    <div class="print-summary" style="margin-bottom:14px;"><div class="box">سنة<b>${escapeHtml(year)}</b></div><div class="box">الدين المتبقي<b style="color:var(--red)">${fmtMoney(d.remaining)}</b></div></div>
+    <div class="field-row">
+      <div class="field"><label>المبلغ المدفوع (د.ع) *</label><input type="number" id="dp_amount" value="${d.remaining}"></div>
+      <div class="field"><label>التاريخ</label><input type="date" id="dp_date" value="${todayStr()}"></div>
+    </div>
+    <div class="field"><label>ملاحظة</label><input type="text" id="dp_note" placeholder="اختياري"></div>
+    <div class="hint">يُحسب المبلغ وارداً في السنة الحالية ضمن «واردات أخرى» لأنه قُبض الآن، ولا تتغير أرباح السنة المختومة.</div>
+  `, `<button class="btn btn-outline" onclick="closeModal()">إلغاء</button><button class="btn btn-gold" onclick="commitCollectDebt('${attrSafe(year)}','${id}')">تسديد وحفظ</button>`);
+}
+function commitCollectDebt(year, id){
+  const d = findDebt(year, id);
+  if(!d) return;
+  const amount = Number(document.getElementById('dp_amount').value);
+  if(!amount || amount <= 0){ toast('أدخل مبلغاً صحيحاً'); return; }
+  if(amount > d.remaining){ toast(`المبلغ أكبر من الدين المتبقي (${fmtMoney(d.remaining)})`); return; }
+  const note = document.getElementById('dp_note').value.trim();
+  const rec = {id:uid(), source:`ديون سنة ${year}`, amount, date:document.getElementById('dp_date').value||todayStr(), note:d.st.fullName + (note ? ` — ${note}` : ''),
+    debt:{year:String(year), studentId:id, name:d.st.fullName, phone:d.st.phone||'', before:d.remaining}};
+  state.incomes = state.incomes || [];
+  state.incomes.push(rec);
+  saveState(); render();
+  openModal('تم تسديد الدين', `<div style="text-align:center;padding:14px;line-height:2;font-weight:800;">رقم الوصل: ${fmtReceiptNo(rec.receiptNo)}<br>المبلغ: ${fmtMoney(amount)}<br>المتبقي من الدين: ${fmtMoney(d.remaining - amount)}</div>`,
+    `<button class="btn btn-outline" onclick="closeModal()">إغلاق</button>${receiptWaButton(rec.receiptNo)}<button class="btn btn-gold" onclick="printReceiptByNo(${rec.receiptNo})">طباعة الوصل</button>`);
 }
 
 function viewPreviousYears(){
@@ -5410,15 +5789,16 @@ function viewPreviousYears(){
         const s = yearAccountsSummary(y);
         return `
         <div class="year-card" onclick="viewYearAccounts('${y}')" style="position:relative;">
-          <button type="button" class="year-del-btn" onclick="event.stopPropagation(); deleteYearArchive('${y}')" title="حذف سجل هذا العام كاملاً">
+          ${isOpenYear(y) ? '<span class="badge badge-teal" style="position:absolute;top:10px;left:10px;font-size:11px;">السنة الحالية (للعرض)</span>' : `<button type="button" class="year-del-btn" onclick="event.stopPropagation(); deleteYearArchive('${y}')" title="حذف سجل هذا العام كاملاً">
             ✕ حذف العام
-          </button>
+          </button>`}
           <h3 style="margin-top:4px;">${y}</h3>
           <p>ملخص مالي للسنة: الإيرادات، الرواتب، المشتريات، والربح.</p>
           <div class="year-mini">
             <span>إيرادات: ${fmtMoney(s.totalRevenue)}</span>
             <span>مصروفات: ${fmtMoney(s.totalExpenses)}</span>
             <span>ربح: ${fmtMoney(s.profit)}</span>
+            ${s.debts && s.debts.length ? `<span style="color:var(--red);">ديون متبقية: ${fmtMoney(sumDebts(s.debts))}</span>` : ''}
           </div>
         </div>`;
       }).join('') || '<div class="panel empty-row">لا توجد سنوات مسجلة بعد</div>'}
@@ -5470,6 +5850,15 @@ function yearAccountsHtml(sum, forPrint=false){
     </tr>
   `).join('') || `<tr><td colspan="${forPrint?4:5}" class="empty-row">لا توجد واردات أخرى لهذه السنة</td></tr>`;
 
+  const debts = sum.debts || [];
+  const debtsHtml = !sum.debts ? '' : `
+    <div class="section-title">ديون ${terms().learnersDef} المتبقية من هذه السنة (${debts.length})</div>
+    <div class="table-wrap"><table class="${forPrint?'print-table':''}">
+      <thead><tr><th>الاسم</th><th>الهاتف</th><th>الرسوم</th><th>المسدد</th><th>المتبقي</th>${!forPrint?'<th></th>':''}</tr></thead>
+      <tbody>${debts.map(d=>`<tr><td><b>${escapeHtml(d.st.fullName)}</b></td><td>${escapeHtml(d.st.phone||'—')}</td><td>${fmtMoney(d.st.totalFee)}</td><td>${fmtMoney(d.paid)}</td><td class="money" style="color:var(--red)">${fmtMoney(d.remaining)}</td>
+        ${!forPrint?`<td><button class="btn btn-sm btn-green" onclick="collectDebtModal('${attrSafe(sum.year)}','${d.st.id}')">تسديد</button></td>`:''}</tr>`).join('') || `<tr><td colspan="${forPrint?5:6}" class="empty-row">لا توجد ديون متبقية</td></tr>`}</tbody>
+    </table></div>`;
+
   return `
     <div class="print-summary" style="margin-bottom:14px;">
       <div class="box">إيرادات ${terms().learnersDef}<b>${fmtMoney(sum.studentRevenue)}</b></div>
@@ -5478,7 +5867,9 @@ function yearAccountsHtml(sum, forPrint=false){
       <div class="box">المشتريات والمصروفات<b>${fmtMoney(sum.purchasesTotal)}</b></div>
       <div class="box">إجمالي الصادر<b>${fmtMoney(sum.totalExpenses)}</b></div>
       <div class="box">صافي الربح<b style="color:${sum.profit>=0?'var(--green)':'var(--red)'}">${fmtMoney(sum.profit)}</b></div>
+      ${sum.debts ? `<div class="box">ديون متبقية<b style="color:var(--red)">${fmtMoney(sumDebts(debts))}</b></div>` : ''}
     </div>
+    ${debtsHtml}
 
     <div class="section-title">إيرادات ${terms().learnersDef} (${sum.studentRows.length} قيد)</div>
     <div class="table-wrap"><table class="${forPrint?'print-table':''}">
@@ -5510,7 +5901,7 @@ function viewYearAccounts(year){
   const sum = yearAccountsSummary(year);
   openModal(`حسابات سنة ${year}`, yearAccountsHtml(sum), `
     <button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
-    <button class="btn btn-red" onclick="deleteYearArchive('${year}')">حذف سجل عام ${year} بالكامل</button>
+    ${isOpenYear(year) ? '' : `<button class="btn btn-red" onclick="deleteYearArchive('${year}')">حذف سجل عام ${year} بالكامل</button>`}
     <button class="btn btn-gold" onclick="printYearAccounts('${year}')">طباعة الحسابات</button>
   `, true);
 }
@@ -5529,12 +5920,15 @@ function printYearAccounts(year){
 }
 
 function deleteYearArchive(year){
+  if(isOpenYear(year)){ toast('هذه قيود السنة الحالية ولا تُحذف من هنا'); return; }
   if(!confirm(`هل أنت متأكد تماماً من حذف سجل العام الدراسي (${year}) بالكامل؟ لا يمكن التراجع عن هذه الخطوة.`)) return;
   year = String(year);
 
   // 1. Remove from state.archives
-  if(state.archives && state.archives.length > 0){
+  if((state.archives||[]).some(a => String(a.year) === year)){ // سنة مختومة: يُحذف أرشيفها وحده
     state.archives = state.archives.filter(a => String(a.year) !== year);
+    saveState(); closeModal(); toast(`تم حذف سجل عام ${year} بالكامل بنجاح`); render();
+    return;
   }
 
   // 2. Remove matching payments from students
@@ -5545,7 +5939,7 @@ function deleteYearArchive(year){
   });
 
   // 3. Remove matching entries and bonuses from teachers
-  (state.teachers || []).forEach(t => {
+  allTeachers().forEach(t => {
     if(t.entries){
       t.entries = t.entries.filter(e => {
         const y = getRecordYear(e.paidDate) || String(e.year || '');
@@ -5614,7 +6008,7 @@ function deletePreviousYearSalaryRecord(year, teacherId, recordId, isBonus){
     }
   }
 
-  const activeT = (state.teachers || []).find(x => x.id === teacherId);
+  const activeT = allTeachers().find(x => x.id === teacherId);
   if(activeT){
     if(isBonus && activeT.bonuses) activeT.bonuses = activeT.bonuses.filter(b => b.id !== recordId);
     if(!isBonus && activeT.entries) activeT.entries = activeT.entries.filter(e => e.id !== recordId);
@@ -5898,18 +6292,23 @@ function suggestedNextAcademicYear(){
   const y = new Date().getFullYear(); return `${y}-${y+1}`;
 }
 function closeAcademicYear(){
-  const year = prompt('اكتب اسم السنة التي تريد ختم الحسابات عليها:', state.settings.academicYear || currentAcademicYear());
+  const year = String(prompt('اكتب اسم السنة التي تريد ختم الحسابات عليها:', state.settings.academicYear || currentAcademicYear()) || '').trim();
   if(!year) return;
+  const isClosed = y => (state.archives||[]).some(a => String(a.year).trim() === y);
+  if(isClosed(year)){ toast(`سنة ${year} مختومة سابقاً وحساباتها محفوظة. لم يتغير شيء`); return; }
   const hasData = state.students.length || state.teachers.length || state.expenses.length || (state.incomes||[]).length;
   if(!hasData){ toast('لا توجد بيانات حالية لختمها'); return; }
   if(!confirm(`سيتم حفظ كل حسابات السنة (${year}) في قسم حسابات الأعوام السابقة، ثم سيتم بدء سنة جديدة مع الاحتفاظ بأسماء ${terms().learnersDef} و${terms().educatorsDef} وشعب ${terms().learnersDef} فقط، وحذف المتعلقات المالية. هل تريد المتابعة؟`)) return;
   if(!confirm('تأكيد أخير: سيتم حذف المتعلقات المالية فقط مثل الرسوم والدفعات ونوع الدفع والأقساط ورواتب المعلمين والحوافز والمصروفات والواردات الأخرى، ولن يتم حذف الأسماء أو شعب الطلاب. تأكد من تصدير نسخة احتياطية إذا كانت البيانات مهمة. متابعة؟')) return;
+  let nextYear = String(prompt('اكتب اسم العام الدراسي الجديد:', suggestedNextAcademicYear()) || '').trim() || suggestedNextAcademicYear();
+  if(nextYear === year || isClosed(nextYear)){ toast('اسم العام الجديد مستخدم لسنة مختومة. لم يتغير شيء، أعد المحاولة باسم آخر'); return; }
+  let nextStart = String(prompt('اكتب تاريخ بداية العام الجديد بصيغة YYYY-MM-DD:', todayStr()) || '').trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(nextStart) || isNaN(new Date(nextStart))) nextStart = todayStr();
   state.archives = state.archives || [];
-  state.archives = state.archives.filter(a=>String(a.year)!==String(year));
   state.archives.push({
     id:uid(), year:String(year), startDate:state.settings.academicStartDate||'', closedAt:todayStr(),
     schoolName:state.settings.schoolName, schoolType:state.settings.schoolType, schoolGender:state.settings.schoolGender,
-    stages:cloneData(state.stages), students:cloneData(state.students), teachers:cloneData(state.teachers), expenses:cloneData(state.expenses), incomes:cloneData(state.incomes||[])
+    stages:cloneData(state.stages), students:cloneData(state.students), teachers:cloneData(allTeachers()), expenses:cloneData(state.expenses), incomes:cloneData(state.incomes||[])
   });
   state.students = state.students.map(s=>({
     ...s,
@@ -5922,12 +6321,12 @@ function closeAcademicYear(){
     ...t,
     monthlySalary:0,
     entries:[],
-    bonuses:[]
+    bonuses:[],
+    receiptNos:{}
   }));
+  state.leftTeachers = [];
   state.expenses = [];
   state.incomes = [];
-  const nextYear = prompt('اكتب اسم العام الدراسي الجديد:', suggestedNextAcademicYear()) || suggestedNextAcademicYear();
-  const nextStart = prompt('اكتب تاريخ بداية العام الجديد بصيغة YYYY-MM-DD:', todayStr()) || todayStr();
   state.settings.academicYear = nextYear;
   state.settings.academicStartDate = nextStart;
   saveState(); closeModal(); toast('تم ختم السنة وبدء سنة جديدة'); renderNav(); document.getElementById('pageTitle').textContent = viewLabel(currentView); render();
@@ -5939,6 +6338,7 @@ function resetToDefaultData(){
   state = defaultState();
   state.settings.onboarded = keepOnboarded;
   state.archives = [];
+  ensureReceiptNumbers();
   saveState(); toast('تم إرجاع البيانات الافتراضية'); applyTheme(); renderNav(); document.getElementById('pageTitle').textContent = viewLabel(currentView); render();
 }
 function handleLogoUpload(evt){
@@ -5980,7 +6380,7 @@ function saveSettings(){
   saveState(); toast('تم حفظ الإعدادات'); renderNav(); document.getElementById('pageTitle').textContent = viewLabel(currentView); render();
 }
 function exportBackup(){
-  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const blob = new Blob([JSON.stringify({...state, settings:{...state.settings, lockEnabled:false, passcode:''}},null,2)], {type:'application/json'});
   const name = `نسخة_احتياطية_${todayStr()}.json`;
   const viaBrowser = () => {
     const a = document.createElement('a');
@@ -6009,9 +6409,15 @@ function importBackup(evt){
     if(!isValidBackup(data)){ toast('هذا الملف ليس نسخة احتياطية من هذا التطبيق. لم يتغير شيء'); return; }
     if(!confirm('سيتم استبدال جميع البيانات الحالية بالنسخة المستوردة. متابعة؟')) return;
     data.settings = Object.assign({}, defaultState().settings, data.settings);
+    // رمز القفل خاص بهذا الجهاز: لا يُؤخذ من النسخة ولا تلغيه
+    data.settings.lockEnabled = !!state.settings.lockEnabled;
+    data.settings.passcode = state.settings.passcode || '';
     data.incomes = data.incomes || [];
     data.archives = data.archives || [];
+    const prevSeq = Number(state.receiptSeq) || 0;
     state = data;
+    ensureReceiptNumbers();
+    state.receiptSeq = Math.max(state.receiptSeq, prevSeq); // لا يتكرر رقم وصل طُبع بعد أخذ النسخة
     const ok = saveState();
     applyTheme(); renderNav(); render();
     if(ok) toast('تم الاستيراد بنجاح');
@@ -6153,6 +6559,7 @@ function standalonePrintCss(orientation){
   .print-title{text-align:center;font-size:16px;font-weight:900;margin:10px 0 16px;color:#0F2A43;text-decoration:none;position:relative;}.print-title:after{content:"";display:block;width:120px;height:3px;background:linear-gradient(90deg,#C9A227,#145C68);border-radius:5px;margin:7px auto 0;}
   .print-meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;flex-wrap:wrap;gap:7px;color:#111;}.print-meta div{background:#F5F3EE;color:#111;padding:6px 11px;border-radius:8px;border:1px solid #E3DFD3;}.print-meta b{color:#0F2A43;}
   .print-table{width:100%;border-collapse:collapse;border-spacing:0;font-size:12.5px;margin-top:8px;border:1.5px solid #bfb6a3;border-radius:10px;overflow:hidden;color:#111;}
+  .print-table tfoot{display:table-row-group;}
   .print-table th{background:linear-gradient(135deg,#071B2E,#0F2A43,#145C68) !important;color:#fff !important;padding:8px;text-align:center;border:1px solid #bfb6a3;position:static;}
   .print-table td{padding:7px 8px;border:1px solid #bfb6a3;text-align:center;color:#111 !important;background:#fff;}.print-table tbody tr:nth-child(even) td{background:#FAF8F3;}.print-table tr{break-inside:avoid;page-break-inside:avoid;}
   .print-summary{display:flex;gap:10px;justify-content:flex-start;margin-top:14px;flex-wrap:wrap;}.print-summary .box{border:1.5px solid #0F2A43;border-radius:10px;padding:9px 15px;text-align:center;min-width:118px;background:linear-gradient(180deg,#fff,#FBF9F1);box-shadow:0 2px 7px rgba(15,42,67,.08);color:#111 !important;}.print-summary .box b{display:block;font-size:15px;color:#0F2A43 !important;margin-top:2px;}
@@ -6306,7 +6713,7 @@ function executeGlobalSearch(q){
           <div style="font-size:38px;margin-bottom:10px;">🔍</div>
           <div style="font-size:16px;font-weight:800;color:var(--navy);margin-bottom:6px;">البحث المالي السريع الشامل</div>
           <p style="max-width:480px;margin:0 auto 16px;font-size:13px;line-height:1.7;">
-            اكتب اسم أي طالب للتحقق من أقساطه وتسديدها وإصدار الوصل فوراً، أو اسم أي معلم للاطلاع على راتبه وحوافزه وصرفها مباشرة.
+            اكتب اسم أي طالب للتحقق من أقساطه وتسديدها وإصدار الوصل فوراً، أو اسم أي معلم للاطلاع على راتبه وحوافزه وصرفها مباشرة. واكتب رقم أي وصل ليظهر الوصل نفسه وتطبعه من جديد.
           </p>
           <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
             <span class="badge badge-teal" style="font-size:12px;padding:6px 12px;">إجمالي الطلاب: ${(state.students || []).length}</span>
@@ -6333,18 +6740,20 @@ function executeGlobalSearch(q){
       return name.includes(q) || phone.includes(q);
     });
 
-    if(matchedStudents.length === 0 && matchedTeachers.length === 0){
+    const receiptHtml = receiptSearchCard(q);
+
+    if(!receiptHtml && matchedStudents.length === 0 && matchedTeachers.length === 0){
       container.innerHTML = `
         <div style="text-align:center;padding:35px 20px;color:var(--text-soft);">
           <div style="font-size:32px;margin-bottom:8px;">😕</div>
           <div style="font-size:15px;font-weight:800;color:var(--navy);">لم يتم العثور على نتائج تطابق «${escapeHtml(q)}»</div>
-          <p style="font-size:12.5px;margin-top:4px;">تأكد من كتابة الاسم أو رقم الهاتف بشكل صحيح.</p>
+          <p style="font-size:12.5px;margin-top:4px;">تأكد من كتابة الاسم أو رقم الهاتف أو رقم الوصل بشكل صحيح.</p>
         </div>
       `;
       return;
     }
 
-    let html = '';
+    let html = receiptHtml;
 
     // 1. STUDENTS SECTION
     if(matchedStudents.length > 0){
@@ -6406,6 +6815,7 @@ function executeGlobalSearch(q){
               </div>
             </div>
 
+            ${oldDebtsHtml(st.id)}
             <!-- أزرار الإجراءات السريعة للطالب -->
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:4px;">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -6521,9 +6931,9 @@ function quickPayStudentFromSearch(stId){
   if(!st) return;
   const rem = studentRemaining(st);
   const labels = st.paymentType==='installment' ? monthLabels(st.months||0) : [];
-  const paidCount = (st.payments||[]).filter(p=>p.amount>0).length;
-  const nextLabel = labels[paidCount] || `القسط ${paidCount + 1}`;
-  const suggestedAmount = st.paymentType==='installment' && st.months>0 ? Math.min(rem, Math.round(Number(st.totalFee||0)/(st.months||1))) : rem;
+  const nextIdx = firstUnpaidInstallment(st, labels);
+  const nextLabel = nextIdx >= 0 ? labels[nextIdx] : '';
+  const suggestedAmount = nextIdx >= 0 ? Math.min(rem, installmentPlan(st.totalFee, st.months||0)[nextIdx] || rem) : rem;
 
   openModal(`تسديد قسط — ${st.fullName}`, `
     <div class="panel" style="background:rgba(15,42,67,.04);border:1px solid var(--line);margin-bottom:14px;">
@@ -6564,14 +6974,16 @@ function commitQuickPayStudent(stId){
   if(!st) return;
   const amount = Number(document.getElementById('qp_amount').value);
   if(!amount || amount <= 0){ toast('أدخل مبلغاً صحيحاً'); return; }
+  if(!okIfOverpaid(amount, studentRemaining(st), st.totalFee)) return;
   const date = document.getElementById('qp_date').value || todayStr();
   const label = document.getElementById('qp_label').value.trim();
   const note = document.getElementById('qp_note').value.trim();
 
   st.payments = st.payments || [];
-  const newPayId = uid();
+  const newPayId = uid(), newReceiptNo = nextReceiptNo();
   st.payments.push({
     id: newPayId,
+    receiptNo: newReceiptNo,
     amount,
     date,
     monthLabel: label,
@@ -6594,11 +7006,13 @@ function commitQuickPayStudent(stId){
     <div style="text-align:center;padding:16px;">
       <div style="width:60px;height:60px;border-radius:50%;background:rgba(34,197,94,.15);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:28px;">✓</div>
       <h3 style="margin:0 0 8px;color:var(--navy);">تم تسجيل دفعة القسط بنجاح!</h3>
+      <div style="font-size:16px;font-weight:900;color:var(--navy);margin-bottom:6px;">رقم الوصل: ${fmtReceiptNo(newReceiptNo)}</div>
       <p style="color:var(--text-soft);font-size:13px;margin:0;">المبلغ: <b>${fmtMoney(amount)}</b> | الطالب: <b>${escapeHtml(st.fullName)}</b></p>
       <div style="margin-top:12px;font-size:12.5px;">المتبقي بذمة الطالب الآن: <b style="color:${studentRemaining(st)>0?'var(--red)':'var(--green)'};">${fmtMoney(studentRemaining(st))}</b></div>
     </div>
   `, `
     <button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
+    ${receiptWaButton(newReceiptNo)}
     <button class="btn btn-gold" onclick="printReceipt('${st.id}','${newPayId}')">
       <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6v-7Z"/></svg>
       طباعة وصل الاستلام الآن
@@ -7756,11 +8170,18 @@ function enterAppFromSplash(){
 
 
 function init(){
+  // ترقيم الدفعات القديمة مرة واحدة، والحفظ فقط عند من لديه بيانات محفوظة
+  if(ensureReceiptNumbers()){
+    let stored = bigStoreActive;
+    try { stored = stored || !!localStorage.getItem(STORE_KEY); } catch(e) {}
+    if(stored) saveState();
+  }
   document.getElementById('todayDate').textContent = new Date().toLocaleDateString('ar-EG', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
   document.getElementById('pageTitle').textContent = viewLabel(currentView);
   applyTheme();
   renderNav();
   render();
+  try { initPromoTicker(); } catch(e) {}
   const pLockCheck = checkPersistentLock();
   const shouldLockApp = (state && state.settings && state.settings.lockEnabled && state.settings.passcode) || 
                        (pLockCheck.enabled && pLockCheck.passcode);
@@ -7781,6 +8202,126 @@ function init(){
     removeWelcomeScreen();
   }
 }
+/* ===== الشريط الإخباري المتحرك (نفس شريط تطبيق الجدول): إعلان تطبيق الإدارة المدرسية والامتحانات ===== */
+(function(){
+  var TK=null, TK_URL='https://hussainnahi1989-ctrl.github.io/Algadwak.2/store.html';
+  var TK_MSG=['حمّل تطبيق «الإدارة المدرسية والامتحانات»','لإنشاء القوائم الامتحانية وخارطة الجلوس','وترقيم القاعات الامتحانية','والقوائم الموحّدة والمفردة','للحصول على التطبيق اضغط هنا 👈'];
+  function nbTickerCss(){
+    if(document.getElementById('nbTickerCss')) return;
+    var st=document.createElement('style'); st.id='nbTickerCss';
+    st.textContent=
+    '#promoTicker{padding:12px 22px 0;flex:none}#promoTicker .nbtk{margin:0;box-sizing:border-box}'+
+    '@media (max-width:760px){#promoTicker{padding:10px 10px 0}}'+
+    '.nbtk{flex:1 1 260px;min-width:0;display:flex;align-items:stretch;height:40px;margin-inline-start:6px;border-radius:12px;overflow:hidden;cursor:pointer;text-decoration:none;'+
+      'background:linear-gradient(90deg,#0b1a3e,#14295f 50%,#0b1a3e);border:1px solid rgba(217,180,90,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 14px rgba(11,26,62,.22);-webkit-tap-highlight-color:transparent;position:relative}'+
+    '.nbtk:focus-visible{outline:3px solid #f0d78c;outline-offset:2px}'+
+    '.nbtk-badge{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:0 13px;background:linear-gradient(135deg,#f6dd93,#d9a93a);color:#2b1a00;font-weight:900;font-size:13.5px;white-space:nowrap;position:relative;z-index:2;box-shadow:-6px 0 14px rgba(0,0,0,.35)}'+
+    '.nbtk-badge:after{content:"";position:absolute;top:0;bottom:0;left:-11px;width:12px;background:linear-gradient(135deg,#f6dd93,#d9a93a);clip-path:polygon(100% 0,0 50%,100% 100%)}'+
+    '.nbtk-dot{width:8px;height:8px;border-radius:50%;background:#c0392b;box-shadow:0 0 0 0 rgba(192,57,43,.7);animation:nbtkPulse 1.5s infinite}'+
+    '.nbtk-vp{flex:1 1 auto;min-width:0;position:relative;overflow:hidden;direction:ltr;'+
+      '-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 22px),transparent 100%)}'+
+    '.nbtk-track{position:absolute;top:0;bottom:0;left:0;display:flex;align-items:center;white-space:nowrap;will-change:transform;animation:nbtkMove var(--nbtk-dur,40s) linear infinite}'+
+    '.nbtk:hover .nbtk-track,.nbtk:focus-visible .nbtk-track{animation-play-state:paused}'+
+    '.nbtk-run{display:inline-flex;align-items:center;direction:rtl;padding-inline-end:46px}'+
+    '.nbtk-run span{color:#fff;font-weight:800;font-size:14.5px;letter-spacing:.1px}'+
+    '.nbtk-run span.k{color:#f0d78c;font-weight:900}'+
+    '.nbtk-run span.go{color:#0b1a3e;background:linear-gradient(135deg,#7ef0b0,#2ecc71);border-radius:999px;padding:3px 12px;font-weight:900;margin-inline-start:4px;box-shadow:0 0 12px rgba(46,204,113,.55)}'+
+    '.nbtk-run i{display:inline-block;width:6px;height:6px;transform:rotate(45deg);background:#d9b45a;margin:0 12px;border-radius:1px;flex:none}'+
+    '.nbtk-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.10) 50%,transparent 60%);background-size:220% 100%;animation:nbtkShine 5s ease-in-out infinite;z-index:1}'+
+    '@keyframes nbtkMove{from{transform:translateX(-50%)}to{transform:translateX(0)}}'+
+    '@keyframes nbtkPulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.7)}70%{box-shadow:0 0 0 9px rgba(192,57,43,0)}100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}}'+
+    '@keyframes nbtkShine{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}'+
+    'html[data-theme="night"] .nbtk{border-color:rgba(240,215,140,.45)}'+
+    '@media (max-width:640px){.nbtk{flex-basis:100%;margin-inline-start:0;height:38px}.nbtk-badge{font-size:12.5px;padding:0 10px}.nbtk-run span{font-size:13.5px}}'+
+    '@media (prefers-reduced-motion:reduce){.nbtk-track{animation-duration:calc(var(--nbtk-dur,40s) * 2)}.nbtk-shine,.nbtk-dot{animation:none}}'+
+    '@media print{.nbtk{display:none!important}}';
+    document.head.appendChild(st);
+  }
+  function nbOpenInBrowser(url){
+    try{ if(window.NibrasAndroid && typeof window.NibrasAndroid.openExternal==='function'){ window.NibrasAndroid.openExternal(String(url)); return; } }catch(e){}
+    var UA=navigator.userAgent||'';
+    var andWV=/Android/i.test(UA) && (/; wv\)/.test(UA) || !!window.NibrasAndroid || /Version\/[\d.]+ Chrome/.test(UA));
+    var winWr=/Electron/i.test(UA) || !!(window.chrome && window.chrome.webview) || !!window.__TAURI__ || (/Windows/i.test(UA) && /\bwv\b|WebView/i.test(UA));
+    if(window.HisabatNative || (!andWV && !winWr)){ // المتصفح العادي وتطبيق الحاسوب: يُفتح خارج البرنامج
+      var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); return;
+    }
+    var u=url.replace(/^https?:\/\//,'');
+    var tries=andWV
+      ? ['intent://'+u+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url='+encodeURIComponent(url)+';end',
+         'googlechrome://navigate?url='+encodeURIComponent(url)]
+      : ['microsoft-edge:'+url];
+    var left=false;
+    var onLeave=function(){ if(document.visibilityState==='hidden' || !document.hasFocus()) left=true; };
+    document.addEventListener('visibilitychange', onLeave); window.addEventListener('blur', onLeave);
+    var i=0;
+    var next=function(){
+      if(left){ cleanup(); return; }
+      if(i>=tries.length){ cleanup(); nbOpenFallback(url); return; }
+      var f=document.createElement('iframe'); f.style.cssText='position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;border:0;opacity:0';
+      f.setAttribute('aria-hidden','true'); f.src=tries[i++]; document.body.appendChild(f);
+      setTimeout(function(){ try{ f.remove(); }catch(_){ } }, 3000);
+      setTimeout(next, 1600);
+    };
+    var cleanup=function(){ document.removeEventListener('visibilitychange', onLeave); window.removeEventListener('blur', onLeave); };
+    next();
+  }
+  function nbOpenFallback(url){
+    var old=document.getElementById('nbOpenFb'); if(old) old.remove();
+    var m=document.createElement('div'); m.id='nbOpenFb'; m.className='no-print';
+    m.style.cssText='position:fixed;inset:0;z-index:9999600;background:rgba(6,14,34,.6);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl';
+    m.innerHTML='<div style="width:min(420px,94vw);background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden;font-family:inherit;text-align:center">'+
+      '<div style="background:linear-gradient(135deg,#13234a,#2b4f96);color:#fff;padding:16px;font-weight:900;font-size:17px">🌐 افتح الرابط في متصفح جهازك</div>'+
+      '<div style="padding:14px 16px;color:#41506e;font-size:13.5px;line-height:1.8">انسخ الرابط والصقه في المتصفح (Chrome أو غيره) للحصول على التطبيق:</div>'+
+      '<div style="margin:0 16px;padding:10px;border:1.5px dashed #d9b45a;border-radius:12px;background:#fbf8ef;direction:ltr;font-size:13px;font-weight:700;color:#13234a;word-break:break-all;user-select:all">'+escapeHtml(url)+'</div>'+
+      '<div style="display:flex;gap:8px;padding:14px 16px 16px"><button type="button" data-k="copy" style="flex:1;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:900;font-size:15px;cursor:pointer;background:linear-gradient(135deg,#f6dd93,#e3b84f);color:#3a2c07">📋 نسخ الرابط</button>'+
+      '<button type="button" data-k="x" style="border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;background:#eef2fa;color:#41506e">إغلاق</button></div></div>';
+    m.addEventListener('click', function(e){
+      var b=e.target.closest && e.target.closest('button');
+      if(e.target===m || (b && b.getAttribute('data-k')==='x')){ m.remove(); return; }
+      if(b && b.getAttribute('data-k')==='copy'){
+        var ok=function(){ b.textContent='✅ تم النسخ — الصقه في المتصفح'; };
+        try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(ok, function(){ legacy(); }); return; } }catch(_){ }
+        legacy();
+        function legacy(){ try{ var ta=document.createElement('textarea'); ta.value=url; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); }catch(_){ } }
+      }
+    });
+    document.body.appendChild(m);
+  }
+  function nbTickerRun(){
+    return '<div class="nbtk-run">'+TK_MSG.map(function(m, i){
+      var last=i===TK_MSG.length-1;
+      return (i?'<i></i>':'')+'<span class="'+(i===0?'k':(last?'go':''))+'">'+escapeHtml(m)+'</span>';
+    }).join('')+'</div>';
+  }
+  function nbTickerEl(){
+    if(TK) return TK;
+    nbTickerCss();
+    /* عنصر «رابط» بلا href: لا يمكن أن يُفتح المتجر داخل التطبيق بأي حال — الفتح عبر nbOpenInBrowser فقط */
+    TK=document.createElement('div');
+    TK.className='nbtk no-print'; TK.setAttribute('role','link'); TK.tabIndex=0;
+    TK.addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); nbOpenInBrowser(TK_URL); } });
+    TK.setAttribute('aria-label', TK_MSG.join(' — '));
+    TK.innerHTML='<span class="nbtk-badge"><span class="nbtk-dot"></span>📢 جديد</span><span class="nbtk-vp"><span class="nbtk-track">'+nbTickerRun()+nbTickerRun()+'</span></span><span class="nbtk-shine"></span>';
+    /* يُفتح المتجر خارج التطبيق (متصفح خارجي) بالطريقة نفسها المعتمدة لروابط المتجر */
+    TK.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); nbOpenInBrowser(TK_URL); }, true);
+    try{ window.addEventListener('resize', function(){ clearTimeout(TK.__rt); TK.__rt=setTimeout(nbTickerFit, 250); }); }catch(_){ }
+    return TK;
+  }
+  /* سرعة ثابتة (≈ 55 بكسل/ثانية) مهما كان طول النص أو عرض الشاشة */
+  function nbTickerFit(){
+    if(!TK || !TK.isConnected) return;
+    var tr=TK.querySelector('.nbtk-track'); if(!tr) return;
+    var w=tr.scrollWidth/2; if(!w) { setTimeout(nbTickerFit, 400); return; }
+    var dur=Math.max(14, Math.round(w/55));
+    if(TK.__dur!==dur){ TK.__dur=dur; TK.style.setProperty('--nbtk-dur', dur+'s'); }
+  }
+  /* خارج #content، فلا يُعاد بناؤه عند التنقل ولا تنقطع حركته */
+  window.initPromoTicker=function(){
+    var host=document.getElementById('promoTicker'); if(!host || host.firstChild) return;
+    host.appendChild(nbTickerEl()); nbTickerFit();
+    try{ document.fonts.ready.then(nbTickerFit); }catch(_){ }
+  };
+})();
 /* ===== التحديث عن بعد والعمل دون إنترنت ===== */
 function showUpdateBar(){
   if(document.getElementById('updateBar')) return;
