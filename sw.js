@@ -1,6 +1,7 @@
 /* حسابات المدارس الأهلية — العمل دون إنترنت والتحديث عن بعد
    • الصفحة تُفتح فوراً من النسخة المحفوظة، وتُجلب أحدث نسخة في الخلفية.
    • عند رفع index.html جديد يصل التحديث تلقائياً. لا حاجة لتعديل هذا الملف.
+   • لا تُقبل نسخة رقمها أقدم من المحفوظة (APP_VERSION)، فللرجوع عن إصدار ارفعه برقم أعلى.
    • لا يمس البيانات ولا التفعيل ولا ذاكرة التطبيقات الأخرى على نفس الموقع. */
 const CACHE = 'hisabat-v1';
 const PAGE = './index.html';
@@ -8,6 +9,9 @@ const CORE = ['./manifest.json', './icon-192.png', './icon-512.png', './xlsx.ful
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 /* لا نحفظ صفحة ناقصة أو صفحة دخول شبكة Wi-Fi بدل البرنامج */
 const isApp = t => t.includes("nibras_finance_v1") && t.trimEnd().endsWith('</html>');
+
+const verOf = t => Number((t.match(/const APP_VERSION = '(\d+)'/) || [])[1]) || 0;
+const MIN_VERSION = 28;   // أول إصدار يطبق التحديث بنفسه
 
 function savePage(cache, text){
   return cache.put(PAGE, new Response(text, {headers:{'Content-Type':'text/html; charset=utf-8'}}));
@@ -29,7 +33,8 @@ function update(manualClient){
     const cache = await caches.open(CACHE);
     const old = await cache.match(PAGE);
     const text = await fetchPage();
-    if(old && (await old.text()) === text) return false;
+    const oldText = old ? await old.text() : '';
+    if(oldText === text || verOf(text) < verOf(oldText)) return false;
     await savePage(cache, text);
     await Promise.all(CORE.map(u => fetch(u, {cache:'no-cache'}).then(r => r.ok && cache.put(u, r)).catch(() => {})));
     return !!old;
@@ -38,18 +43,27 @@ function update(manualClient){
     isNew => isNew ? tell('update-ready') : manualClient && tell('no-update', manualClient),
     () => manualClient && tell('update-failed', manualClient));
 }
+let reloadClients = false;   // ترقية من نسخة قديمة لا تعرف التحديث التلقائي: تُفتح النسخة الجديدة فوراً
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await Promise.all(CORE.map(u => cache.add(new Request(u, {cache:'reload'})).catch(() => {})));
-    try { await savePage(cache, await fetchPage()); } catch(err) {}
+    const upgrade = !!self.registration.active;
+    try {
+      const text = await fetchPage();
+      if(upgrade && verOf(text) < MIN_VERSION) throw new Error('page not published yet');
+      await savePage(cache, text);
+    } catch(err) { if(upgrade) throw err; }   // تُعاد المحاولة عند الفتح التالي
+    reloadClients = upgrade;
   })());
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(ks => Promise.all(ks.filter(k => k.startsWith('hisabat-') && k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(() => self.clients.claim())
+    .then(() => reloadClients ? self.clients.matchAll({type:'window'}) : [])
+    .then(list => { list.forEach(c => { if(c.url.startsWith(self.registration.scope)) c.navigate(c.url).catch(() => {}); }); }));
 });
 self.addEventListener('message', e => {
   if(e.data && e.data.type === 'check-update') e.waitUntil(update(e.data.manual ? e.source : null));

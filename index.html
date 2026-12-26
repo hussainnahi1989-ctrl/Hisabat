@@ -2090,7 +2090,7 @@ img,svg{max-width:100%;}
    حسابات المدارس الأهلية
    تخزين البيانات محلياً عبر localStorage
 ============================================================ */
-const APP_VERSION = '27';
+const APP_VERSION = '28';
 const STORE_KEY = 'nibras_finance_v1';
 const UNSAVED_FLAG = 'nibras_finance_unsaved';
 const BIG_STORE_FLAG = 'nibras_finance_big'; // '1' = أحدث البيانات في المخزن الموسع
@@ -6645,7 +6645,7 @@ function viewSettings(){
   <div class="section-title">إصدار البرنامج</div>
   <div class="panel" style="max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
     <div>الإصدار الحالي: <b>${APP_VERSION}</b><div class="hint">تصل التحديثات تلقائياً عند الاتصال بالإنترنت، ولا تتأثر بياناتك.</div></div>
-    <button class="btn btn-outline" onclick="checkForAppUpdate()">فحص التحديث</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-outline" onclick="showWhatsNew()">ما الجديد</button><button class="btn btn-outline" onclick="checkForAppUpdate()">فحص التحديث</button></div>
   </div>
 
   <div class="section-title">النسخ الاحتياطي</div>
@@ -8140,6 +8140,8 @@ const finOnline = (function(){
     return L ? 'حالة حسابي أونلاين' : isAppActivated() ? 'توثيق الاشتراك أونلاين' : 'تفعيل أونلاين بحساب';
   }
   function invite(){
+    // بعد إغلاق بطاقة «ما الجديد»، حتى لا تفوت الدعوة
+    if(document.querySelector('#overlay.show [data-whatsnew]')){ setTimeout(invite, 3000); return; }
     if(get() || !isAppActivated() || getFinStorageItem(INVITE_KEY) || navigator.onLine === false || shouldShowWelcome() || isAppLocked()
        || document.getElementById('overlay').classList.contains('show') || $('activationModalOverlay').style.display === 'flex') return;
     setFinStorageItem(INVITE_KEY, '1'); // مرة واحدة فقط
@@ -8542,6 +8544,8 @@ function enterAppFromSplash(){
 
 
 function init(){
+  let hadData = bigStoreActive;
+  try { hadData = hadData || !!localStorage.getItem(STORE_KEY); } catch(e) {}
   // ترقيم الدفعات القديمة مرة واحدة، والحفظ فقط عند من لديه بيانات محفوظة
   if(ensureReceiptNumbers()){
     let stored = bigStoreActive;
@@ -8573,6 +8577,7 @@ function init(){
   } else {
     removeWelcomeScreen();
   }
+  try { scheduleWhatsNew(hadData); } catch(e) {}
 }
 /* ===== الشريط الإخباري المتحرك (نفس شريط تطبيق الجدول): إعلان تطبيق الإدارة المدرسية والامتحانات ===== */
 (function(){
@@ -8695,13 +8700,81 @@ function init(){
   };
 })();
 /* ===== التحديث عن بعد والعمل دون إنترنت ===== */
-function showUpdateBar(){
-  if(document.getElementById('updateBar')) return;
-  const bar = document.createElement('div');
-  bar.id = 'updateBar';
-  bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:280;max-width:460px;margin:0 auto;background:#0F2A43;color:#fff;border:1.5px solid #C9A227;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:13.5px;box-shadow:0 12px 30px rgba(0,0,0,.35);';
-  bar.innerHTML = '<span>وصل تحديث جديد للبرنامج</span><span style="display:flex;gap:6px;"><button type="button" class="btn btn-sm" style="background:rgba(255,255,255,.12);color:#fff;" onclick="this.closest(\'#updateBar\').remove()">لاحقاً</button><button type="button" class="btn btn-sm" style="background:#C9A227;color:#0F2A43;" onclick="location.reload()">تحديث الآن</button></span>';
-  document.body.appendChild(bar);
+/* التحديث إجباري: يُطبق فور وصوله. إن كانت نافذة إدخال مفتوحة أو المستخدم يكتب ينتظر حتى ينتهي، فلا يضيع ما يكتبه. */
+let lastUserInput = 0, updateTimer = null;
+['input','keydown','pointerdown'].forEach(t => document.addEventListener(t, () => { lastUserInput = Date.now(); }, true));
+function canApplyUpdate(){
+  if(document.getElementById('overlay').classList.contains('show')) return false; // نافذة إدخال مفتوحة
+  const idle = Date.now() - lastUserInput, a = document.activeElement;
+  const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value;
+  return idle > (typing ? 60000 : 2000);
+}
+function showUpdateBar(text, button){
+  let bar = document.getElementById('updateBar');
+  if(!bar){
+    bar = document.createElement('div');
+    bar.id = 'updateBar';
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:280;max-width:460px;margin:0 auto;background:#0F2A43;color:#fff;border:1.5px solid #C9A227;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:13.5px;box-shadow:0 12px 30px rgba(0,0,0,.35);';
+    document.body.appendChild(bar);
+  }
+  bar.innerHTML = `<span>${text}</span>` + (button ? '<button type="button" class="btn btn-sm" style="background:#C9A227;color:#0F2A43;" onclick="location.reload()">تحديث الآن</button>' : '');
+}
+function enforceUpdate(){
+  if(updateTimer) return;
+  let last = 0;
+  try { last = Number(sessionStorage.getItem('fin_school_auto_reload')) || 0; } catch(e) {}
+  if(Date.now() - last < 60000){ showUpdateBar('وصل تحديث جديد للبرنامج', true); return; } // لا إعادة تحميل متكررة
+  const apply = () => {
+    if(!canApplyUpdate()){ showUpdateBar('وصل تحديث جديد، وسيُطبق تلقائياً عند انتهائك من الإدخال', false); return; }
+    clearInterval(updateTimer);
+    showUpdateBar('جارٍ تطبيق التحديث… بياناتك محفوظة', false);
+    try { sessionStorage.setItem('fin_school_auto_reload', String(Date.now())); } catch(e) {}
+    setTimeout(() => location.reload(), 900);
+  };
+  updateTimer = setInterval(apply, 1000);
+  apply();
+}
+/* ===== بطاقة «ما الجديد» =====
+   عند كل إصدار: أضف سطراً في أول القائمة. تظهر مرة واحدة لمن حدّث البرنامج، ولا تظهر لمن يثبته أول مرة. */
+const WHATS_NEW = [
+  {v:28, items:[['🔄','تحديث تلقائي','تصل التحديثات وتُطبق وحدها، وتظهر هذه البطاقة لتعرف ما أُضيف.']]},
+  {v:27, items:[['🚌','قسم باصات المدرسة','سجّل الباصات وأجورها الشهرية أو الأسبوعية، وادفعها بخصم أو بدونه، مع وصل مرقم والمتبقي لكل باص.','buses']]},
+  {v:26, items:[
+    ['🧾','رقم ثابت لكل وصل','اكتب رقم أي وصل في البحث السريع ليظهر وتطبعه من جديد.'],
+    ['💳','تفصيل الأقساط','يعرض الوصل كل الأقساط المسددة بمبالغها وتواريخها والمتبقي.'],
+    ['💬','إرسال الوصل بالواتساب','أرسل الوصل نصاً مرتباً إلى ولي الأمر أو المدرس.'],
+    ['📌','ديون السنوات المختومة','تظهر ديون السنة السابقة بأسمائها ويمكن تسديدها.']
+  ]}
+];
+const WHATS_NEW_KEY = 'fin_school_seen_version';
+function whatsNewHtml(list){
+  return list.map(r => `<div style="font-weight:900;font-size:12px;color:var(--gold);margin:10px 0 6px;">الإصدار ${r.v}</div>` + r.items.map(([icon,t,d,view]) => `
+    <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;">
+      <div style="font-size:22px;line-height:1.3;">${icon}</div>
+      <div style="flex:1;"><div style="font-weight:900;font-size:14px;">${t}</div><div style="font-size:12.5px;color:var(--text-soft);line-height:1.8;">${d}</div>
+      ${view ? `<button type="button" class="btn btn-sm btn-outline" style="margin-top:6px;" onclick="closeModal();goTo('${view}')">افتح القسم</button>` : ''}</div>
+    </div>`).join('')).join('');
+}
+function showWhatsNew(list){
+  openModal(`✨ ما الجديد في الإصدار ${APP_VERSION}`, `${whatsNewHtml(list || WHATS_NEW)}<div class="hint" data-whatsnew>بياناتك وتفعيلك كما هي ولم يتغير منها شيء.</div>`, '<button class="btn btn-gold" onclick="closeModal()">فهمت، شكراً</button>');
+}
+function scheduleWhatsNew(hadData){
+  let seen = 0;
+  try { seen = Number(localStorage.getItem(WHATS_NEW_KEY)) || 0; } catch(e) { return; }
+  const done = () => { try { localStorage.setItem(WHATS_NEW_KEY, APP_VERSION); } catch(e) {} };
+  if(seen >= Number(APP_VERSION)) return;
+  if(!hadData){ done(); return; }
+  const list = WHATS_NEW.filter(r => r.v > (seen || 25));
+  if(!list.length){ done(); return; }
+  // ينتظر حتى تُغلق شاشة الدخول والقفل والتفعيل وأي نافذة أخرى
+  let clear = 0;
+  const t = setInterval(() => {
+    const box = document.getElementById('contentScroll').getBoundingClientRect();
+    const el = document.elementFromPoint(box.left + box.width/2, Math.min(innerHeight - 5, box.top + (innerHeight - box.top)/2));
+    clear = el && el.closest('#contentScroll') && !updateTimer && !document.getElementById('overlay').classList.contains('show') && Date.now() - lastUserInput > 700 ? clear + 1 : 0;
+    if(clear < 3) return;
+    clearInterval(t); done(); showWhatsNew(list);
+  }, 400);
 }
 function checkForAppUpdate(){
   const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
@@ -8712,14 +8785,18 @@ function checkForAppUpdate(){
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.addEventListener('message', e => {
     const t = e.data && e.data.type;
-    if(t === 'update-ready') showUpdateBar();
+    if(t === 'update-ready') enforceUpdate();
     else if(t === 'no-update') toast('لديك أحدث إصدار (' + APP_VERSION + ')');
     else if(t === 'update-failed') toast('تعذر فحص التحديث، حاول لاحقاً');
   });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
     // فحص كل 3 ساعات لمن يترك البرنامج مفتوحاً
-    setInterval(() => { const c = navigator.serviceWorker.controller; if(c && navigator.onLine !== false) c.postMessage({type:'check-update'}); }, 3*3600000);
+    let lastCheck = Date.now();
+    const check = () => { const c = navigator.serviceWorker.controller; if(c && navigator.onLine !== false){ lastCheck = Date.now(); c.postMessage({type:'check-update'}); } };
+    setInterval(check, 3*3600000);
+    // وعند الرجوع إلى البرنامج بعد تركه
+    document.addEventListener('visibilitychange', () => { if(!document.hidden && Date.now() - lastCheck > 10*60000) check(); });
   });
 }
 bootApp();
