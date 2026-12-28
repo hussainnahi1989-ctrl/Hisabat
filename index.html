@@ -262,7 +262,7 @@ tbody tr:hover{background:#FAF8F3;}
 .print-watermark svg{width:72%;height:72%;fill:#0F2A43;}
 .print-header,.print-body,.print-footer{position:relative;z-index:1;}
 .print-header-main{flex:1;line-height:1.45;}
-.print-header h1{margin:0;font-size:21px;color:#fff;font-weight:900;letter-spacing:.2px;}
+.print-header h1{margin:0;font-size:21px;color:#fff;font-weight:900;}
 .print-header .report-name{display:inline-block;margin-top:5px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 18px;font-size:14px;font-weight:800;color:#fff;}
 .print-header .sub{font-size:12.5px;color:#fff;margin-top:5px;font-weight:700;opacity:.95;}
 .print-date-badge{min-width:92px;text-align:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);border-radius:12px;padding:9px 8px;font-size:11.5px;font-weight:800;line-height:1.55;}
@@ -418,7 +418,7 @@ tbody tr:hover{background:#FAF8F3;}
 .welcome-head{padding:28px 30px 20px;text-align:center;background:linear-gradient(135deg,rgba(7,27,64,.85),rgba(17,79,125,.78),rgba(201,162,39,.32));border-bottom:1px solid rgba(243,223,163,.22);}
 .welcome-logo{width:82px;height:82px;border-radius:22px;margin:0 auto 12px;background:rgba(255,255,255,.10);border:1px solid rgba(243,223,163,.35);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 28px rgba(0,0,0,.25);}
 .welcome-logo svg{width:48px;height:48px;fill:#F3DFA3;}
-.welcome-head h1{margin:0;color:#F3DFA3;font-size:28px;font-weight:900;letter-spacing:.3px;}
+.welcome-head h1{margin:0;color:#F3DFA3;font-size:28px;font-weight:900;}
 .welcome-head p{margin:8px auto 0;color:#D8E8FF;font-size:14px;max-width:680px;line-height:1.8;}
 .welcome-body{padding:24px 30px 30px;}
 .welcome-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
@@ -981,7 +981,6 @@ img,svg{max-width:100%;}
   color: #FFFFFF !important;
   caret-color: #F3DFA3 !important;
 }
-}
 .global-search-input::placeholder {
   color: var(--text-soft) !important;
   font-weight: 600;
@@ -1236,6 +1235,13 @@ img,svg{max-width:100%;}
 .lock-visibility-btn:hover {
   color: #F3DFA3;
 }
+:root[data-skin="sage"] .lock-screen-overlay input.lock-passcode-field{color:#fff !important;-webkit-text-fill-color:#fff;}
+:root[data-theme="day"] thead th.month-col-header{background:var(--navy);}
+:root[data-skin="sage"] thead th.month-col-header{background:#1a4a2f;}
+:root[data-theme="night"] .modal .print-meta div{background:rgba(3,15,42,.6);border-color:rgba(243,223,163,.25);}
+:root[data-theme="night"] .modal .print-summary .box b{color:#0F2A43 !important;}
+:root[data-theme="night"] .btn-green,:root[data-theme="night"] .btn-red,:root[data-theme="night"] .btn-primary{color:#06183A;}
+.section-title>span:first-child{margin-inline-end:auto;}
 .lock-error-text {
   color: #FCA5A5;
   background: rgba(239, 68, 68, 0.15);
@@ -1374,7 +1380,6 @@ img,svg{max-width:100%;}
     font-weight: 900;
     color: #F3DFA3;
     margin: 0 0 6px;
-    letter-spacing: 0.3px;
   }
   .act-modal-subtitle {
     font-size: 13px;
@@ -1757,7 +1762,6 @@ img,svg{max-width:100%;}
     -webkit-text-fill-color: transparent;
     animation: splashGoldShimmer 4s linear infinite, splashTitleReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
     text-shadow: 0 4px 20px rgba(212, 175, 55, 0.35);
-    letter-spacing: 0.5px;
   }
   @media (max-width: 600px) {
     .splash-title { font-size: 26px; }
@@ -1846,6 +1850,246 @@ img,svg{max-width:100%;}
     transform: translateY(0);
   }
 
+/* ===== زيتوني هادئ: ألوان مظهر day-sage في تطبيق الإدارة نفسها ===== */
+:root[data-skin="sage"]{
+  --navy:#102418; --navy-2:#276844; --teal:#276844; --gold:#2a7544; --gold-light:#8fd09a; --green:#1F7A4D;
+  --bg:radial-gradient(900px 480px at 90% 10%,#d7ecc8 0%,transparent 52%),linear-gradient(165deg,#f6fbf4 0%,#e6f0df 50%,#d4e4c8 100%);
+  --card:#ffffff; --line:#c9dbc0; --text:#102418; --text-soft:#3a5844;
+  --shadow:0 8px 22px rgba(24,64,36,.11);
+  --sage-bar:linear-gradient(105deg,#163224 0%,#276844 52%,#3d8f58 100%);
+  --sage-surface:linear-gradient(180deg,#ffffff 0%,#f4faf0 100%);
+  --sage-card:linear-gradient(165deg,#ffffff 0%,#eef6e8 100%);
+  --sage-btn:linear-gradient(180deg,#4f9f68,#2a7544);
+}
+[data-skin="sage"] body{background-attachment:fixed;}
+[data-skin="sage"] #sidebar{background:linear-gradient(180deg,#12281c 0%,#215838 56%,#327a4c 100%);border-left:0;box-shadow:-10px 0 28px rgba(24,64,36,.11);}
+[data-skin="sage"] .brand-sub{color:#8fd09a;}
+[data-skin="sage"] .brand-logo{background:linear-gradient(135deg,#8fd09a,#e8f8de);}
+[data-skin="sage"] .brand-logo svg{fill:#163626;}
+[data-skin="sage"] .nav-item{color:rgba(255,255,255,.88);}
+[data-skin="sage"] .nav-item.active{background:linear-gradient(90deg,rgba(143,208,154,.34),rgba(255,255,255,.06));color:#e8ffdc;box-shadow:inset -3px 0 0 #8fd09a;font-weight:800;}
+[data-skin="sage"] .nav-item.active svg{stroke:#e8ffdc;}
+[data-skin="sage"] #topbar{background:var(--sage-bar);border-bottom:0;box-shadow:0 8px 28px rgba(24,64,36,.11);}
+[data-skin="sage"] .topbar-title,[data-skin="sage"] #menuBtn{color:#fff;}
+[data-skin="sage"] .topbar-date{color:rgba(255,255,255,.88);}
+[data-skin="sage"] #topbar .theme-toggle,[data-skin="sage"] #topbar .topbar-search-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff;box-shadow:none;}
+[data-skin="sage"] #topbar .search-btn-shortcut{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#e8ffdc;}
+[data-skin="sage"] .panel,[data-skin="sage"] .modal,[data-skin="sage"] .search-modal{background:var(--sage-surface);border:1px solid #c9dbc0;}
+[data-skin="sage"] .panel{border-radius:15px;}
+[data-skin="sage"] .stat-card{background:#fff;border:1px solid #c9dbc0;border-right:4px solid #2a7544;border-radius:15px;box-shadow:0 6px 0 rgba(42,117,68,.22),0 12px 20px rgba(24,64,36,.11);}
+[data-skin="sage"] .stat-card.red{border-right-color:var(--red);}
+[data-skin="sage"] .about-action,[data-skin="sage"] .about-feature,[data-skin="sage"] .year-card{background:var(--sage-card);border-color:#91B795;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px rgba(24,64,36,.11);}
+[data-skin="sage"] .year-card:before{background:linear-gradient(135deg,rgba(143,208,154,.18),transparent 55%);}
+[data-skin="sage"] .year-mini span{background:#D9E6DD;border-color:#2a7544;}
+[data-skin="sage"] .about-hero,[data-skin="sage"] .about-illustration{background:var(--sage-bar);border-color:#91B795;}
+[data-skin="sage"] .about-hero h2,[data-skin="sage"] .about-illustration h3{color:#e8ffdc;}
+[data-skin="sage"] .about-feature .icon{background:linear-gradient(135deg,#8fd09a,#e8f8de);color:#163626;}
+[data-skin="sage"] thead th{background:#1f5437;color:#fff;}
+[data-skin="sage"] thead tr{background:var(--sage-bar);}
+[data-skin="sage"] .table-wrap{background:#fff;border-color:#c9dbc0;}
+[data-skin="sage"] tbody tr:nth-child(even)>td{background:#eef5e9;}
+[data-skin="sage"] tbody tr:hover>td{background:#dcebd3;}
+[data-skin="sage"] .btn-gold,[data-skin="sage"] .btn-primary,[data-skin="sage"] .sal-btn-quick,[data-skin="sage"] .view-mode-btn.active{background:var(--sage-btn);color:#fff;border-color:#2a7544;}
+[data-skin="sage"] .btn-outline,[data-skin="sage"] .icon-btn{background:#fff;border-color:#91B795;}
+[data-skin="sage"] .icon-btn:hover{background:#eef6e8;}
+[data-skin="sage"] .badge-gold{background:#D9E6DD;color:#1d5a34;}
+[data-skin="sage"] .badge-teal{background:#e8f8de;color:#163626;}
+[data-skin="sage"] .sal-badge-bonus{background:#D9E6DD;color:#1d5a34;border-color:rgba(42,117,68,.4);}
+[data-skin="sage"] .theme-toggle{border-color:#91B795;}
+[data-skin="sage"] .search-modal-header{background:#eef6e8;}
+[data-skin="sage"] .search-input-wrap{background:#fff;}
+[data-skin="sage"] .search-input-wrap:focus-within{box-shadow:0 0 0 3px rgba(42,117,68,.18);}
+[data-skin="sage"] #toast{background:#163224;}
+[data-skin="sage"] ::selection{background:#b7d0a4;}
+[data-skin="sage"] .lock-screen-overlay,[data-skin="sage"] .welcome-screen{background:linear-gradient(135deg,#12281c 0%,#215838 56%,#327a4c 100%);}
+[data-skin="sage"] .lock-screen-card,[data-skin="sage"] .welcome-card{background:linear-gradient(145deg,rgba(33,88,56,.96),rgba(18,40,28,.98));border-color:rgba(143,208,154,.4);box-shadow:0 25px 60px rgba(8,24,14,.5);}
+[data-skin="sage"] .lock-passcode-field{background:rgba(10,28,18,.85);border-color:rgba(143,208,154,.4);}
+[data-skin="sage"] .lock-subtitle,[data-skin="sage"] .lock-visibility-btn{color:#c4e3c6;}
+:root[data-skin="sage"] #topbar .badge-lic-active,:root[data-skin="sage"] #sidebar .badge-lic-active{background:rgba(143,208,154,.24) !important;border-color:#8fd09a !important;color:#e8ffdc !important;}
+:root[data-skin="sage"] #topbar .badge-lic-trial,:root[data-skin="sage"] #sidebar .badge-lic-trial{background:rgba(255,224,130,.18) !important;border-color:#f0d080 !important;color:#ffeeb8 !important;}
+:root[data-skin="sage"] #topbar .badge-lic-expired,:root[data-skin="sage"] #sidebar .badge-lic-expired{background:#fff !important;color:#b3261e !important;}
+:root[data-skin="sage"] .nav-foot{color:rgba(255,255,255,.7);}
+:root[data-skin="sage"] .app-splash-screen{background:radial-gradient(circle at 50% 36%,#327a4c 0%,#215838 50%,#12281c 100%);}
+:root[data-skin="sage"] .act-modal-overlay{background:rgba(12,30,20,.8);}
+:root[data-skin="sage"] .act-modal-box{background:linear-gradient(145deg,#215838 0%,#12281c 100%);border-color:rgba(143,208,154,.45);box-shadow:0 25px 65px rgba(8,24,14,.6);}
+@media (min-width:761px){[data-skin="sage"] .content-scroll{scrollbar-color:rgba(42,117,68,.4) transparent;}}
+/* ===== زيتوني هادئ: القائمة والبطاقات والنوافذ وشاشة الدخول ===== */
+:root[data-skin="sage"]{
+  --gold:#246a3d; --green:#14633a; --red:#a3241c; --teal:#1a5c4a; --text-soft:#314d3b;
+  --sage-btn:linear-gradient(180deg,#35834f 0%,#1f6038 100%);
+  --sage-deep:linear-gradient(180deg,#0c2217 0%,#143a26 48%,#1c4f33 100%);
+  --sage-lime:#cfeeb6; --sage-cream:#f3fbe9;
+}
+/* القائمة الجانبية */
+:root[data-skin="sage"] #sidebar{position:relative;background:radial-gradient(260px 200px at 82% 0%,rgba(163,217,142,.22),transparent 70%),var(--sage-deep);box-shadow:-10px 0 34px rgba(12,40,24,.28),inset 1px 0 0 rgba(207,238,182,.2);scrollbar-width:thin;scrollbar-color:rgba(207,238,182,.35) transparent;}
+:root[data-skin="sage"] #sidebar:before{content:"";position:absolute;inset:auto 0 0 0;height:210px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Cg fill='%23cdeab8'%3E%3Cpath transform='translate(47 163) rotate(2)' d='M0 0C13 -11 33 -9 45 0C31 7 13 7 0 0Z'/%3E%3Cpath transform='translate(47 163) rotate(-91)' d='M0 0C13 -11 33 -9 45 0C31 7 13 7 0 0Z'/%3E%3Cpath transform='translate(73 137) rotate(2)' d='M0 0C13 -10 32 -9 43 0C30 7 13 7 0 0Z'/%3E%3Cpath transform='translate(73 137) rotate(-88)' d='M0 0C13 -10 32 -9 43 0C30 7 13 7 0 0Z'/%3E%3Cellipse cx='82' cy='154' rx='6' ry='8.5'/%3E%3Cpath transform='translate(100 113) rotate(4)' d='M0 0C12 -10 31 -8 42 0C29 7 12 7 0 0Z'/%3E%3Cpath transform='translate(100 113) rotate(-83)' d='M0 0C12 -10 31 -8 42 0C29 7 12 7 0 0Z'/%3E%3Cpath transform='translate(126 93) rotate(8)' d='M0 0C12 -10 30 -8 40 0C28 6 12 6 0 0Z'/%3E%3Cpath transform='translate(126 93) rotate(-76)' d='M0 0C12 -10 30 -8 40 0C28 6 12 6 0 0Z'/%3E%3Cellipse cx='135' cy='110' rx='6' ry='8.5'/%3E%3Cpath transform='translate(153 76) rotate(12)' d='M0 0C12 -9 29 -8 39 0C27 6 12 6 0 0Z'/%3E%3Cpath transform='translate(153 76) rotate(-69)' d='M0 0C12 -9 29 -8 39 0C27 6 12 6 0 0Z'/%3E%3Cpath transform='translate(180 63) rotate(17)' d='M0 0C11 -9 28 -7 37 0C26 6 11 6 0 0Z'/%3E%3Cpath transform='translate(180 63) rotate(-61)' d='M0 0C11 -9 28 -7 37 0C26 6 11 6 0 0Z'/%3E%3Cellipse cx='189' cy='80' rx='6' ry='8.5'/%3E%3Cpath transform='translate(206 54) rotate(21)' d='M0 0C11 -9 27 -7 36 0C25 6 11 6 0 0Z'/%3E%3Cpath transform='translate(206 54) rotate(-54)' d='M0 0C11 -9 27 -7 36 0C25 6 11 6 0 0Z'/%3E%3Cpath transform='translate(233 47) rotate(24)' d='M0 0C10 -8 26 -7 34 0C24 5 10 5 0 0Z'/%3E%3Cpath transform='translate(233 47) rotate(-48)' d='M0 0C10 -8 26 -7 34 0C24 5 10 5 0 0Z'/%3E%3Cpath transform='translate(259 42) rotate(25)' d='M0 0C10 -8 24 -7 33 0C23 5 10 5 0 0Z'/%3E%3Cpath transform='translate(259 42) rotate(-45)' d='M0 0C10 -8 24 -7 33 0C23 5 10 5 0 0Z'/%3E%3C/g%3E%3Cpath d='M20 190 L32 177 L45 164 L58 152 L70 140 L82 128 L95 117 L108 107 L120 98 L132 89 L145 81 L158 74 L170 68 L182 62 L195 57 L208 53 L220 50 L232 47 L245 44 L258 42 L270 40' fill='none' stroke='%23cdeab8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center bottom/260px auto;opacity:.12;pointer-events:none;}
+:root[data-skin="sage"] #sidebar>*{position:relative;}
+:root[data-skin="sage"] .brand{margin:12px 12px 6px;padding:11px 12px;border:1px solid rgba(207,238,182,.26);border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 22px rgba(5,20,12,.28);}
+:root[data-skin="sage"] .brand-logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#fff,#dff2cd);box-shadow:0 5px 12px rgba(5,20,12,.35),0 0 0 2px rgba(207,238,182,.35);}
+:root[data-skin="sage"] .brand-logo svg{width:26px;height:26px;fill:#1c5233;}
+:root[data-skin="sage"] .brand-text{min-width:0;}
+:root[data-skin="sage"] .brand-title{font-size:15.5px;font-weight:900;color:#fff;overflow-wrap:anywhere;}
+:root[data-skin="sage"] .brand-sub{font-size:12px;font-weight:700;color:var(--sage-lime);}
+:root[data-skin="sage"] .nav{padding:8px 12px;gap:4px;}
+:root[data-skin="sage"] .nav-item{--n:#cfeeb6;padding:6px 8px;gap:11px;border-radius:14px;color:#fff;font-size:15px;font-weight:700;border:1px solid transparent;transition:background .18s,transform .18s,box-shadow .18s;}
+:root[data-skin="sage"] .nav-item svg{box-sizing:border-box;width:34px;height:34px;padding:7.5px;border-radius:11px;stroke:var(--n);stroke-width:2;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.07);transition:inherit;}
+:root[data-skin="sage"] .nav-item[data-v="stages"]{--n:#a9ecd2;} :root[data-skin="sage"] .nav-item[data-v="students"]{--n:#b5e6f2;}
+:root[data-skin="sage"] .nav-item[data-v="teachers"]{--n:#f3e3a0;} :root[data-skin="sage"] .nav-item[data-v="incomes"]{--n:#c5f09b;}
+:root[data-skin="sage"] .nav-item[data-v="expenses"]{--n:#f8c9a8;} :root[data-skin="sage"] .nav-item[data-v="buses"]{--n:#fbdc7e;}
+:root[data-skin="sage"] .nav-item[data-v="reports"]{--n:#c3dcff;} :root[data-skin="sage"] .nav-item[data-v="previousYears"]{--n:#e2d1f5;}
+:root[data-skin="sage"] .nav-item[data-v="about"]{--n:#b9ead9;} :root[data-skin="sage"] .nav-item[data-v="settings"]{--n:#dbe6de;}
+:root[data-skin="sage"] .nav-item:hover{background:rgba(255,255,255,.12);border-color:rgba(207,238,182,.22);color:#fff;transform:translateX(-3px);}
+:root[data-skin="sage"] .nav-item.active{background:linear-gradient(270deg,#fbfff5 0%,#d9f1c3 100%);color:#0f321e;font-weight:900;border-color:#fff;box-shadow:0 8px 20px rgba(4,18,10,.38),0 0 0 3px rgba(207,238,182,.16);transform:none;}
+:root[data-skin="sage"] .nav-item.active svg{stroke:#fff;background:linear-gradient(145deg,#3a8c55,#17502e);box-shadow:0 4px 9px rgba(20,70,40,.4);}
+:root[data-skin="sage"] .nav-item{position:relative;} :root[data-skin="sage"] .nav-item span{white-space:nowrap;}
+:root[data-skin="sage"] .nav-item.active:after{content:"";position:absolute;left:-1px;top:11px;bottom:11px;width:5px;border-radius:0 6px 6px 0;background:linear-gradient(180deg,#5fae74,#17502e);}
+:root[data-skin="sage"] .nav-foot{color:#dcebd9;font-size:11.5px;font-weight:600;line-height:1.7;padding:10px 18px 14px;border-top-color:rgba(207,238,182,.2);}
+:root[data-skin="sage"] #sidebar .sidebar-lic-badge{margin:6px 8px;padding:10px 12px;border-radius:14px;font-size:12.5px;}
+:root[data-skin="sage"] #sidebar .sidebar-lic-badge span:last-child{opacity:1 !important;font-size:11px !important;}
+:root[data-skin="sage"] #sidebar .badge-lic-active{background:rgba(207,238,182,.18) !important;border:1px solid rgba(207,238,182,.6) !important;color:#efffe2 !important;}
+:root[data-skin="sage"] #sidebar .badge-lic-trial{background:rgba(48,38,8,.42) !important;border:1px solid #ecd27c !important;color:#fff0b8 !important;}
+@media (min-width:981px){:root[data-skin="sage"] #sidebar{width:250px;}}
+@media (min-width:761px) and (max-width:980px){:root[data-skin="sage"] #sidebar{width:222px;}:root[data-skin="sage"] .nav{padding:8px;}:root[data-skin="sage"] .nav-item{font-size:14px;gap:9px;padding:6px;}:root[data-skin="sage"] .brand{margin:10px 8px 4px;}}
+@media (max-width:760px){:root[data-skin="sage"] #sidebar{position:fixed;width:min(276px,84vw);}}
+/* الشريط العلوي */
+:root[data-skin="sage"]{--sage-bar:linear-gradient(105deg,#123021 0%,#1d5636 55%,#2b6f45 100%);}
+:root[data-skin="sage"] #topbar{box-shadow:0 8px 26px rgba(18,52,32,.2),inset 0 -1px 0 rgba(207,238,182,.22);}
+:root[data-skin="sage"] .topbar-title{font-size:20px;font-weight:900;}
+:root[data-skin="sage"] .topbar-date{color:#fff;font-weight:700;}
+:root[data-skin="sage"] #topbar .theme-toggle,:root[data-skin="sage"] #topbar .topbar-search-btn{background:rgba(8,30,18,.34);border-color:rgba(207,238,182,.4);}
+:root[data-skin="sage"] #topbar .theme-toggle:hover,:root[data-skin="sage"] #topbar .topbar-search-btn:hover{background:rgba(8,30,18,.55);border-color:var(--sage-lime);color:#fff;}
+:root[data-skin="sage"] #topbar .search-btn-shortcut{background:rgba(255,255,255,.14);color:#fff;}
+:root[data-skin="sage"] #topbar .badge-lic-active{background:rgba(8,30,18,.4) !important;border-color:var(--sage-lime) !important;color:#efffe2 !important;}
+:root[data-skin="sage"] #topbar .badge-lic-trial{background:rgba(48,38,8,.5) !important;border-color:#ecd27c !important;color:#fff0b8 !important;}
+:root[data-skin="sage"] #topbar #topbarLockBtn{background:rgba(8,30,18,.34) !important;border-color:var(--sage-lime) !important;color:#efffe2 !important;}
+:root[data-skin="sage"] #promoTicker .nbtk{background:linear-gradient(105deg,#0f2b1c,#1b4f31);border-color:#86b77c;}
+/* العناوين */
+:root[data-skin="sage"] .section-title{font-size:18px;font-weight:900;}
+:root[data-skin="sage"] .section-title:before{width:6px;height:24px;border-radius:6px;background:linear-gradient(180deg,#6fbf78,#1f6038);}
+/* بطاقات الأرقام */
+:root[data-skin="sage"] .stat-card{--t:#1f5e39;--c1:#5fae74;--c2:#1f6038;--w:#e9f6e2;position:relative;overflow:hidden;padding:16px 18px 14px;border:1px solid #c6dabd !important;border-top:0 !important;border-radius:20px;background:radial-gradient(150px 110px at 0% 0%,var(--w),transparent 72%),linear-gradient(180deg,#fff,#fbfef9);box-shadow:inset 0 4px 0 var(--c1),0 2px 3px rgba(20,56,34,.08),0 12px 24px rgba(20,56,34,.12);transition:transform .2s,box-shadow .2s;}
+:root[data-skin="sage"] .stat-card:hover{transform:translateY(-4px);box-shadow:inset 0 4px 0 var(--c2),0 4px 6px rgba(20,56,34,.1),0 20px 34px rgba(20,56,34,.2);}
+:root[data-skin="sage"] .stat-card.red{--t:#9c2219;--c1:#dd7a6c;--c2:#a3241c;--w:#fdebe7;}
+:root[data-skin="sage"] .stat-card.teal{--t:#125059;--c1:#4aa7a8;--c2:#14606a;--w:#e0f3f2;}
+:root[data-skin="sage"] .stat-card.gold{--t:#1f5e39;}
+:root[data-skin="sage"] .stat-card[data-tone="amber"]{--t:#874406;--c1:#e6a94e;--c2:#a65f10;--w:#fdf1d9;}
+:root[data-skin="sage"] .stat-card[data-tone="clay"]{--t:#74401f;--c1:#c98f68;--c2:#834a28;--w:#f9ece2;}
+:root[data-skin="sage"] .stat-card[data-tone="olive"]{--t:#4e5a12;--c1:#a9b84a;--c2:#64731c;--w:#f2f6d8;}
+:root[data-skin="sage"] .sc-ico{float:left;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 8px 4px 0;border-radius:14px;color:#fff;background:linear-gradient(145deg,var(--c1),var(--c2) 78%);box-shadow:0 7px 14px rgba(20,56,34,.24),inset 0 1px 0 rgba(255,255,255,.4);}
+:root[data-skin="sage"] .sc-ico svg{width:24px;height:24px;}
+:root[data-skin="sage"] .stat-label,:root[data-skin="sage"] .stat-card .stat-label[style]{color:#24402f !important;font-size:13.5px;font-weight:800 !important;line-height:1.55;min-height:42px;margin-bottom:4px;}
+:root[data-skin="sage"] .stat-card .stat-value,:root[data-skin="sage"] .stat-card .stat-value[style],:root[data-skin="sage"] .stat-card .stat-value span{color:var(--t) !important;}
+:root[data-skin="sage"] .stat-card .stat-value{clear:both;font-size:24px !important;font-weight:900;line-height:1.45;}
+:root[data-skin="sage"] .stat-card .stat-value small{color:var(--text-soft);}
+:root[data-skin="sage"] .stat-value+div[style]{color:#3a5544 !important;font-size:12px !important;font-weight:600;line-height:1.65;}
+:root[data-skin="sage"] .sc-bar{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11.5px;font-weight:800;color:#24402f;}
+:root[data-skin="sage"] .sc-bar i{flex:1;height:8px;border-radius:8px;background:#dbe8d3;overflow:hidden;box-shadow:inset 0 1px 2px rgba(20,56,34,.18);}
+:root[data-skin="sage"] .sc-bar u{display:block;height:100%;border-radius:8px;background:linear-gradient(270deg,var(--c1),var(--c2));}
+:root[data-skin="sage"] .stat-card.green[data-feat],:root[data-skin="sage"] .stat-card.gold[data-feat]{border-color:#174a2c !important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Cg transform='translate(320 0) scale(-1 1)'%3E%3Cg fill='%23cdeab8'%3E%3Cpath transform='translate(47 163) rotate(2)' d='M0 0C13 -11 33 -9 45 0C31 7 13 7 0 0Z'/%3E%3Cpath transform='translate(47 163) rotate(-91)' d='M0 0C13 -11 33 -9 45 0C31 7 13 7 0 0Z'/%3E%3Cpath transform='translate(73 137) rotate(2)' d='M0 0C13 -10 32 -9 43 0C30 7 13 7 0 0Z'/%3E%3Cpath transform='translate(73 137) rotate(-88)' d='M0 0C13 -10 32 -9 43 0C30 7 13 7 0 0Z'/%3E%3Cellipse cx='82' cy='154' rx='6' ry='8.5'/%3E%3Cpath transform='translate(100 113) rotate(4)' d='M0 0C12 -10 31 -8 42 0C29 7 12 7 0 0Z'/%3E%3Cpath transform='translate(100 113) rotate(-83)' d='M0 0C12 -10 31 -8 42 0C29 7 12 7 0 0Z'/%3E%3Cpath transform='translate(126 93) rotate(8)' d='M0 0C12 -10 30 -8 40 0C28 6 12 6 0 0Z'/%3E%3Cpath transform='translate(126 93) rotate(-76)' d='M0 0C12 -10 30 -8 40 0C28 6 12 6 0 0Z'/%3E%3Cellipse cx='135' cy='110' rx='6' ry='8.5'/%3E%3Cpath transform='translate(153 76) rotate(12)' d='M0 0C12 -9 29 -8 39 0C27 6 12 6 0 0Z'/%3E%3Cpath transform='translate(153 76) rotate(-69)' d='M0 0C12 -9 29 -8 39 0C27 6 12 6 0 0Z'/%3E%3Cpath transform='translate(180 63) rotate(17)' d='M0 0C11 -9 28 -7 37 0C26 6 11 6 0 0Z'/%3E%3Cpath transform='translate(180 63) rotate(-61)' d='M0 0C11 -9 28 -7 37 0C26 6 11 6 0 0Z'/%3E%3Cellipse cx='189' cy='80' rx='6' ry='8.5'/%3E%3Cpath transform='translate(206 54) rotate(21)' d='M0 0C11 -9 27 -7 36 0C25 6 11 6 0 0Z'/%3E%3Cpath transform='translate(206 54) rotate(-54)' d='M0 0C11 -9 27 -7 36 0C25 6 11 6 0 0Z'/%3E%3Cpath transform='translate(233 47) rotate(24)' d='M0 0C10 -8 26 -7 34 0C24 5 10 5 0 0Z'/%3E%3Cpath transform='translate(233 47) rotate(-48)' d='M0 0C10 -8 26 -7 34 0C24 5 10 5 0 0Z'/%3E%3Cpath transform='translate(259 42) rotate(25)' d='M0 0C10 -8 24 -7 33 0C23 5 10 5 0 0Z'/%3E%3Cpath transform='translate(259 42) rotate(-45)' d='M0 0C10 -8 24 -7 33 0C23 5 10 5 0 0Z'/%3E%3C/g%3E%3Cpath d='M20 190 L32 177 L45 164 L58 152 L70 140 L82 128 L95 117 L108 107 L120 98 L132 89 L145 81 L158 74 L170 68 L182 62 L195 57 L208 53 L220 50 L232 47 L245 44 L258 42 L270 40' fill='none' stroke='%23cdeab8' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") no-repeat left -60px bottom -70px/200px auto,linear-gradient(140deg,#123021 0%,#1d5636 60%,#2b7147 100%);box-shadow:inset 0 1px 0 rgba(207,238,182,.35),0 14px 28px rgba(18,62,36,.34);background-blend-mode:soft-light,normal;}
+:root[data-skin="sage"] .stat-card.green[data-feat] .stat-label,:root[data-skin="sage"] .stat-card.gold[data-feat] .stat-label{color:#e6f8d8 !important;}
+:root[data-skin="sage"] .stat-card.green[data-feat] .stat-value,:root[data-skin="sage"] .stat-card.gold[data-feat] .stat-value{color:#fff !important;}
+:root[data-skin="sage"] .stat-card.green[data-feat] .stat-value+div,:root[data-skin="sage"] .stat-card.gold[data-feat] .stat-value+div{color:#fff !important;}
+:root[data-skin="sage"] .stat-card.green[data-feat] .sc-ico,:root[data-skin="sage"] .stat-card.gold[data-feat] .sc-ico{color:#174a2c;background:linear-gradient(145deg,#fbfff5,#c9eaae);}
+@media (min-width:981px){:root[data-skin="sage"] .stats-grid{gap:16px;}:root[data-skin="sage"] .stat-card[data-wide="2"]{grid-column:span 2;}:root[data-skin="sage"] .stat-card[data-wide="3"]{grid-column:span 3 !important;}}
+@media (min-width:431px) and (max-width:980px){:root[data-skin="sage"] .stat-card[data-wide]{grid-column:span 2 !important;}}
+@media (max-width:760px){:root[data-skin="sage"] .stat-card{padding:13px 12px 12px;border-radius:16px;}:root[data-skin="sage"] .sc-ico{width:36px;height:36px;border-radius:11px;}:root[data-skin="sage"] .sc-ico svg{width:20px;height:20px;}:root[data-skin="sage"] .stat-label{font-size:12.5px;min-height:36px;}:root[data-skin="sage"] .stat-card .stat-value{font-size:18px !important;}:root[data-skin="sage"] .stat-card[data-feat] .stat-value{font-size:20px !important;}:root[data-skin="sage"] .sc-bar span{display:none;}}
+@media (max-width:430px){:root[data-skin="sage"] .stat-card[data-wide]{grid-column:auto !important;}:root[data-skin="sage"] .stat-label{min-height:0;}:root[data-skin="sage"] .stat-card .stat-value{font-size:20px !important;}}
+@media (min-width:981px){:root[data-skin="sage"] .stat-card .stat-value{white-space:nowrap;}:root[data-skin="sage"] .stat-card .stat-value.sc-long{font-size:19px !important;}:root[data-skin="sage"] .stat-card .stat-value.sc-xl{font-size:16px !important;}:root[data-skin="sage"] .stat-card[data-wide="3"] .stat-value{font-size:28px !important;}
+:root[data-skin="sage"] .stats-grid.sc-5{grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:12px;}:root[data-skin="sage"] .sc-5 .stat-card{padding:14px 13px 12px;}:root[data-skin="sage"] .sc-5 .stat-value{font-size:19px !important;}:root[data-skin="sage"] .sc-5 .sc-long{font-size:16px !important;}:root[data-skin="sage"] .sc-5 .sc-ico{width:36px;height:36px;margin-right:4px;}:root[data-skin="sage"] .sc-5 .stat-label{font-size:12.5px;}}
+/* اللوحات والجداول والأزرار */
+:root[data-skin="sage"] .panel{border-radius:18px;box-shadow:0 2px 3px rgba(20,56,34,.06),0 12px 26px rgba(20,56,34,.1);}
+:root[data-skin="sage"] .table-wrap{border-radius:16px;box-shadow:0 10px 24px rgba(20,56,34,.1);}
+:root[data-skin="sage"] thead th,:root[data-skin="sage"] .table-wrap thead th.sticky-col{background:#1a4a2f;color:#fff;font-weight:800;}
+:root[data-skin="sage"] .table-wrap td.sticky-col{background:#fff;}
+:root[data-skin="sage"] tbody tr:nth-child(even)>td.sticky-col{background:#eef5e9;}
+:root[data-skin="sage"] .btn{border-radius:12px;font-weight:800;}
+:root[data-skin="sage"] .btn-gold,:root[data-skin="sage"] .btn-primary,:root[data-skin="sage"] .view-mode-btn.active{box-shadow:0 6px 14px rgba(31,96,56,.3),inset 0 1px 0 rgba(255,255,255,.25);}
+:root[data-skin="sage"] .btn-gold:hover,:root[data-skin="sage"] .btn-primary:hover{filter:brightness(1.07);}
+:root[data-skin="sage"] .btn-outline:hover{background:#eaf5e2;border-color:#2a7544;}
+:root[data-skin="sage"] .badge-green{background:#ddf2df;} :root[data-skin="sage"] .badge-red{background:#fce6e2;}
+:root[data-skin="sage"] .sal-card.empty{background:rgba(31,96,56,.05);border-color:#b9d0b0;}
+:root[data-skin="sage"] .sal-badge-status.partial{color:#874406;}
+:root[data-skin="sage"] input:focus,:root[data-skin="sage"] select:focus,:root[data-skin="sage"] textarea:focus{box-shadow:0 0 0 3px rgba(42,117,68,.16);}
+:root[data-skin="sage"] .logo-upload{border-color:#7fa886;} :root[data-skin="sage"] .logo-upload span{color:#314d3b !important;background:#fff;border-radius:6px;padding:0 6px;}
+:root[data-skin="sage"] .print-summary .box{border-color:#7fb088;background:linear-gradient(180deg,#fff,#eef7e8);box-shadow:0 4px 10px rgba(20,56,34,.09);color:#24402f;}
+:root[data-skin="sage"] .print-summary .box b{color:#14472a;}
+:root[data-skin="sage"] #content [style*="color:#D97706"],:root[data-skin="sage"] .modal [style*="color:#D97706"],:root[data-skin="sage"] .modal [style*="color:#d97706"]{color:#874406 !important;}
+:root[data-skin="sage"] .icon-btn[style*="#8A6D00"]{color:#6b5400 !important;}
+:root[data-skin="sage"] .panel[style*="rgba(15,42,67"],:root[data-skin="sage"] #content div[style*="background:rgba(15,42,67"]{background:#edf6e7 !important;}
+:root[data-skin="sage"] tr[style*="rgba(15,42,67"]{background:#dfedd6 !important;}
+:root[data-skin="sage"] .panel[style*="rgba(201,162,39"],:root[data-skin="sage"] .modal div[style*="background:rgba(201,162,39"]{background:#eaf5e0 !important;border-color:#8fb98d !important;}
+:root[data-skin="sage"] .btn[style*="#1FA855"],:root[data-skin="sage"] .btn-whatsapp{background:#137a3e !important;color:#fff !important;}
+:root[data-skin="sage"] .search-card-stats{background:#edf6e7;} :root[data-skin="sage"] .search-close-btn:hover{background:#dfedd6;}
+:root[data-skin="sage"] .search-overlay{background:rgba(10,30,19,.66);}
+:root[data-skin="sage"] .modal{border-radius:20px;box-shadow:0 30px 70px rgba(6,24,14,.42);}
+:root[data-skin="sage"] .modal-head{background:linear-gradient(105deg,#123021,#1d5636 70%,#2b6f45);border-bottom:0;}
+:root[data-skin="sage"] .modal-head h3{color:#fff;font-weight:900;} :root[data-skin="sage"] .modal-head button,:root[data-skin="sage"] .modal-head .modal-close{color:#fff;}
+:root[data-skin="sage"] .trial-dashboard-banner{background:linear-gradient(135deg,#fffbea,#f3f8dc);border-color:#b9a13c;}
+/* حول التطبيق والأعوام */
+:root[data-skin="sage"] .about-hero,:root[data-skin="sage"] .about-illustration{background:linear-gradient(135deg,#123021 0%,#1d5636 70%,#246440 100%);border-color:#174a2c;}
+:root[data-skin="sage"] .about-hero:before{inset:auto auto -40px -30px;width:330px;height:230px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Cg transform='translate(320 0) scale(-1 1)'%3E%3Cg fill='%23cdeab8'%3E%3Cpath transform='translate(47 163) rotate(2)' d='M0 0C13 -11 33 -9 45 0C31 7 13 7 0 0Z'/%3E%3Cpath transform='translate(47 163) rotate(-91)' d='M0 0C13 -11 33 -9 45 0C31 7 13 7 0 0Z'/%3E%3Cpath transform='translate(73 137) rotate(2)' d='M0 0C13 -10 32 -9 43 0C30 7 13 7 0 0Z'/%3E%3Cpath transform='translate(73 137) rotate(-88)' d='M0 0C13 -10 32 -9 43 0C30 7 13 7 0 0Z'/%3E%3Cellipse cx='82' cy='154' rx='6' ry='8.5'/%3E%3Cpath transform='translate(100 113) rotate(4)' d='M0 0C12 -10 31 -8 42 0C29 7 12 7 0 0Z'/%3E%3Cpath transform='translate(100 113) rotate(-83)' d='M0 0C12 -10 31 -8 42 0C29 7 12 7 0 0Z'/%3E%3Cpath transform='translate(126 93) rotate(8)' d='M0 0C12 -10 30 -8 40 0C28 6 12 6 0 0Z'/%3E%3Cpath transform='translate(126 93) rotate(-76)' d='M0 0C12 -10 30 -8 40 0C28 6 12 6 0 0Z'/%3E%3Cellipse cx='135' cy='110' rx='6' ry='8.5'/%3E%3Cpath transform='translate(153 76) rotate(12)' d='M0 0C12 -9 29 -8 39 0C27 6 12 6 0 0Z'/%3E%3Cpath transform='translate(153 76) rotate(-69)' d='M0 0C12 -9 29 -8 39 0C27 6 12 6 0 0Z'/%3E%3Cpath transform='translate(180 63) rotate(17)' d='M0 0C11 -9 28 -7 37 0C26 6 11 6 0 0Z'/%3E%3Cpath transform='translate(180 63) rotate(-61)' d='M0 0C11 -9 28 -7 37 0C26 6 11 6 0 0Z'/%3E%3Cellipse cx='189' cy='80' rx='6' ry='8.5'/%3E%3Cpath transform='translate(206 54) rotate(21)' d='M0 0C11 -9 27 -7 36 0C25 6 11 6 0 0Z'/%3E%3Cpath transform='translate(206 54) rotate(-54)' d='M0 0C11 -9 27 -7 36 0C25 6 11 6 0 0Z'/%3E%3Cpath transform='translate(233 47) rotate(24)' d='M0 0C10 -8 26 -7 34 0C24 5 10 5 0 0Z'/%3E%3Cpath transform='translate(233 47) rotate(-48)' d='M0 0C10 -8 26 -7 34 0C24 5 10 5 0 0Z'/%3E%3Cpath transform='translate(259 42) rotate(25)' d='M0 0C10 -8 24 -7 33 0C23 5 10 5 0 0Z'/%3E%3Cpath transform='translate(259 42) rotate(-45)' d='M0 0C10 -8 24 -7 33 0C23 5 10 5 0 0Z'/%3E%3C/g%3E%3Cpath d='M20 190 L32 177 L45 164 L58 152 L70 140 L82 128 L95 117 L108 107 L120 98 L132 89 L145 81 L158 74 L170 68 L182 62 L195 57 L208 53 L220 50 L232 47 L245 44 L258 42 L270 40' fill='none' stroke='%23cdeab8' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;opacity:.2;}
+:root[data-skin="sage"] .about-hero h2{color:#fff;} :root[data-skin="sage"] .about-hero p,:root[data-skin="sage"] .about-illustration p{color:#eaf6e2;}
+:root[data-skin="sage"] .designer-capsule{border-color:var(--sage-lime);background:rgba(8,30,18,.5);color:#f3fbe9;box-shadow:0 8px 20px rgba(5,20,12,.3);}
+:root[data-skin="sage"] .designer-capsule:before,:root[data-skin="sage"] .designer-capsule:after{color:var(--sage-lime);}
+:root[data-skin="sage"] .about-feature:after{background:radial-gradient(circle,rgba(95,174,116,.22),transparent 70%);}
+:root[data-skin="sage"] .about-illustration rect[fill="#0F2A43"]{fill:#123021;} :root[data-skin="sage"] .about-illustration rect[fill="#145C68"]{fill:#2f7a4b;} :root[data-skin="sage"] .about-illustration [fill="#C9A227"]{fill:#8fd09a;}
+:root[data-skin="sage"] .about-illustration [stroke="#F3DFA3"]{stroke:#cfeeb6;}
+:root[data-skin="sage"] .year-mini span{background:#e2f0d9;border-color:#8fb98d;}
+/* شاشة الدخول (الفاصل) */
+:root[data-skin="sage"] .app-splash-screen{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Cg fill='%23cdeab8'%3E%3Cpath transform='translate(47 163) rotate(2)' d='M0 0C13 -11 33 -9 45 0C31 7 13 7 0 0Z'/%3E%3Cpath transform='translate(47 163) rotate(-91)' d='M0 0C13 -11 33 -9 45 0C31 7 13 7 0 0Z'/%3E%3Cpath transform='translate(73 137) rotate(2)' d='M0 0C13 -10 32 -9 43 0C30 7 13 7 0 0Z'/%3E%3Cpath transform='translate(73 137) rotate(-88)' d='M0 0C13 -10 32 -9 43 0C30 7 13 7 0 0Z'/%3E%3Cellipse cx='82' cy='154' rx='6' ry='8.5'/%3E%3Cpath transform='translate(100 113) rotate(4)' d='M0 0C12 -10 31 -8 42 0C29 7 12 7 0 0Z'/%3E%3Cpath transform='translate(100 113) rotate(-83)' d='M0 0C12 -10 31 -8 42 0C29 7 12 7 0 0Z'/%3E%3Cpath transform='translate(126 93) rotate(8)' d='M0 0C12 -10 30 -8 40 0C28 6 12 6 0 0Z'/%3E%3Cpath transform='translate(126 93) rotate(-76)' d='M0 0C12 -10 30 -8 40 0C28 6 12 6 0 0Z'/%3E%3Cellipse cx='135' cy='110' rx='6' ry='8.5'/%3E%3Cpath transform='translate(153 76) rotate(12)' d='M0 0C12 -9 29 -8 39 0C27 6 12 6 0 0Z'/%3E%3Cpath transform='translate(153 76) rotate(-69)' d='M0 0C12 -9 29 -8 39 0C27 6 12 6 0 0Z'/%3E%3Cpath transform='translate(180 63) rotate(17)' d='M0 0C11 -9 28 -7 37 0C26 6 11 6 0 0Z'/%3E%3Cpath transform='translate(180 63) rotate(-61)' d='M0 0C11 -9 28 -7 37 0C26 6 11 6 0 0Z'/%3E%3Cellipse cx='189' cy='80' rx='6' ry='8.5'/%3E%3Cpath transform='translate(206 54) rotate(21)' d='M0 0C11 -9 27 -7 36 0C25 6 11 6 0 0Z'/%3E%3Cpath transform='translate(206 54) rotate(-54)' d='M0 0C11 -9 27 -7 36 0C25 6 11 6 0 0Z'/%3E%3Cpath transform='translate(233 47) rotate(24)' d='M0 0C10 -8 26 -7 34 0C24 5 10 5 0 0Z'/%3E%3Cpath transform='translate(233 47) rotate(-48)' d='M0 0C10 -8 26 -7 34 0C24 5 10 5 0 0Z'/%3E%3Cpath transform='translate(259 42) rotate(25)' d='M0 0C10 -8 24 -7 33 0C23 5 10 5 0 0Z'/%3E%3Cpath transform='translate(259 42) rotate(-45)' d='M0 0C10 -8 24 -7 33 0C23 5 10 5 0 0Z'/%3E%3C/g%3E%3Cpath d='M20 190 L32 177 L45 164 L58 152 L70 140 L82 128 L95 117 L108 107 L120 98 L132 89 L145 81 L158 74 L170 68 L182 62 L195 57 L208 53 L220 50 L232 47 L245 44 L258 42 L270 40' fill='none' stroke='%23cdeab8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right -40px top -30px/460px auto,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Cg transform='translate(320 0) scale(-1 1)'%3E%3Cg fill='%23cdeab8'%3E%3Cpath transform='translate(47 163) rotate(2)' d='M0 0C13 -11 33 -9 45 0C31 7 13 7 0 0Z'/%3E%3Cpath transform='translate(47 163) rotate(-91)' d='M0 0C13 -11 33 -9 45 0C31 7 13 7 0 0Z'/%3E%3Cpath transform='translate(73 137) rotate(2)' d='M0 0C13 -10 32 -9 43 0C30 7 13 7 0 0Z'/%3E%3Cpath transform='translate(73 137) rotate(-88)' d='M0 0C13 -10 32 -9 43 0C30 7 13 7 0 0Z'/%3E%3Cellipse cx='82' cy='154' rx='6' ry='8.5'/%3E%3Cpath transform='translate(100 113) rotate(4)' d='M0 0C12 -10 31 -8 42 0C29 7 12 7 0 0Z'/%3E%3Cpath transform='translate(100 113) rotate(-83)' d='M0 0C12 -10 31 -8 42 0C29 7 12 7 0 0Z'/%3E%3Cpath transform='translate(126 93) rotate(8)' d='M0 0C12 -10 30 -8 40 0C28 6 12 6 0 0Z'/%3E%3Cpath transform='translate(126 93) rotate(-76)' d='M0 0C12 -10 30 -8 40 0C28 6 12 6 0 0Z'/%3E%3Cellipse cx='135' cy='110' rx='6' ry='8.5'/%3E%3Cpath transform='translate(153 76) rotate(12)' d='M0 0C12 -9 29 -8 39 0C27 6 12 6 0 0Z'/%3E%3Cpath transform='translate(153 76) rotate(-69)' d='M0 0C12 -9 29 -8 39 0C27 6 12 6 0 0Z'/%3E%3Cpath transform='translate(180 63) rotate(17)' d='M0 0C11 -9 28 -7 37 0C26 6 11 6 0 0Z'/%3E%3Cpath transform='translate(180 63) rotate(-61)' d='M0 0C11 -9 28 -7 37 0C26 6 11 6 0 0Z'/%3E%3Cellipse cx='189' cy='80' rx='6' ry='8.5'/%3E%3Cpath transform='translate(206 54) rotate(21)' d='M0 0C11 -9 27 -7 36 0C25 6 11 6 0 0Z'/%3E%3Cpath transform='translate(206 54) rotate(-54)' d='M0 0C11 -9 27 -7 36 0C25 6 11 6 0 0Z'/%3E%3Cpath transform='translate(233 47) rotate(24)' d='M0 0C10 -8 26 -7 34 0C24 5 10 5 0 0Z'/%3E%3Cpath transform='translate(233 47) rotate(-48)' d='M0 0C10 -8 26 -7 34 0C24 5 10 5 0 0Z'/%3E%3Cpath transform='translate(259 42) rotate(25)' d='M0 0C10 -8 24 -7 33 0C23 5 10 5 0 0Z'/%3E%3Cpath transform='translate(259 42) rotate(-45)' d='M0 0C10 -8 24 -7 33 0C23 5 10 5 0 0Z'/%3E%3C/g%3E%3Cpath d='M20 190 L32 177 L45 164 L58 152 L70 140 L82 128 L95 117 L108 107 L120 98 L132 89 L145 81 L158 74 L170 68 L182 62 L195 57 L208 53 L220 50 L232 47 L245 44 L258 42 L270 40' fill='none' stroke='%23cdeab8' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") no-repeat left -40px bottom -40px/520px auto,radial-gradient(circle at 50% 38%,#2f7a4b 0%,#184b2f 46%,#0b2015 100%);background-blend-mode:soft-light,soft-light,normal;}
+:root[data-skin="sage"] .splash-particles .p-dot{background:var(--sage-lime);box-shadow:0 0 10px var(--sage-lime);}
+:root[data-skin="sage"] .splash-icon-glow{background:radial-gradient(circle,rgba(207,238,182,.42) 0%,rgba(111,191,120,.16) 55%,transparent 75%);}
+:root[data-skin="sage"] #splGold1 stop:nth-child(1),:root[data-skin="sage"] #splGold2 stop:nth-child(1){stop-color:#fff;}
+:root[data-skin="sage"] #splGold1 stop:nth-child(2){stop-color:#e3f6d1;} :root[data-skin="sage"] #splGold1 stop:nth-child(3),:root[data-skin="sage"] #splGold2 stop:nth-child(2){stop-color:#a9d98f;} :root[data-skin="sage"] #splGold1 stop:nth-child(4),:root[data-skin="sage"] #splGold2 stop:nth-child(3){stop-color:#5c9a5c;}
+:root[data-skin="sage"] #splShieldBg stop:nth-child(1){stop-color:#256b41;} :root[data-skin="sage"] #splShieldBg stop:nth-child(2){stop-color:#143f28;} :root[data-skin="sage"] #splShieldBg stop:nth-child(3){stop-color:#0a2416;}
+:root[data-skin="sage"] .splash-icon-emblem [stroke^="#0712"]{stroke:#0a2416;}
+:root[data-skin="sage"] .splash-title{background-image:linear-gradient(135deg,#ffffff 0%,#d9f2c4 30%,#ffffff 55%,#bfe6a5 80%,#f3fbe9 100%);text-shadow:none;filter:drop-shadow(0 4px 14px rgba(5,20,12,.5));}
+:root[data-skin="sage"] .splash-school-name{color:#fff;opacity:1;font-size:18px;}
+:root[data-skin="sage"] .splash-badge{background:rgba(8,30,18,.5);border-color:rgba(207,238,182,.5);color:#eefbe2;font-size:13px;}
+:root[data-skin="sage"] .splash-loader-bar{height:5px;background:rgba(255,255,255,.16);} :root[data-skin="sage"] .splash-loader-fill{background:linear-gradient(90deg,#8fd09a,#f3fbe9,#8fd09a);}
+:root[data-skin="sage"] .splash-enter-btn,:root[data-skin="sage"] .act-submit-btn,:root[data-skin="sage"] .welcome-enter:not([style]),:root[data-skin="sage"] .lock-enter-btn{background:linear-gradient(180deg,#fbfff5 0%,#cdebb2 100%);color:#0f321e;box-shadow:0 10px 26px rgba(4,18,10,.4),inset 0 1px 0 #fff;}
+:root[data-skin="sage"] .lock-enter-btn{justify-content:center;border:0;}
+/* القفل والترحيب والتفعيل */
+:root[data-skin="sage"] .lock-screen-overlay,:root[data-skin="sage"] .welcome-screen{background:radial-gradient(circle at 50% 30%,#2b7147 0%,#184b2f 48%,#0b2015 100%);}
+:root[data-skin="sage"] .lock-screen-card{background:linear-gradient(145deg,rgba(29,82,51,.97),rgba(12,34,23,.98));}
+:root[data-skin="sage"] .lock-logo-box,:root[data-skin="sage"] .act-modal-logo{background:linear-gradient(145deg,#fff,#cdebb2);border-color:rgba(207,238,182,.6);box-shadow:0 10px 24px rgba(4,18,10,.4);}
+:root[data-skin="sage"] .lock-logo-box svg,:root[data-skin="sage"] .act-modal-logo svg{color:#1c5233;fill:#1c5233;stroke:none;}
+:root[data-skin="sage"] .lock-subtitle,:root[data-skin="sage"] .lock-visibility-btn{color:#dff0d6;}
+:root[data-skin="sage"] .lock-passcode-field:focus{border-color:var(--sage-lime);box-shadow:0 0 0 4px rgba(207,238,182,.2);}
+:root[data-skin="sage"] .lock-passcode-field::placeholder{color:#c3d8c2;-webkit-text-fill-color:#c3d8c2;font-size:17px;}
+:root[data-skin="sage"] .welcome-card:before{background:radial-gradient(circle,rgba(207,238,182,.24),transparent 68%);}
+:root[data-skin="sage"] .welcome-head{background:linear-gradient(135deg,rgba(12,34,23,.7),rgba(43,113,71,.6));border-color:rgba(207,238,182,.25);}
+:root[data-skin="sage"] .welcome-logo{border-color:rgba(207,238,182,.5);} :root[data-skin="sage"] .welcome-logo svg{fill:var(--sage-lime);}
+:root[data-skin="sage"] .welcome-head h1{color:#fff;} :root[data-skin="sage"] .welcome-head p{color:#e2f1da;} :root[data-skin="sage"] .welcome-field label{color:var(--sage-lime);}
+:root[data-skin="sage"] .welcome-field input,:root[data-skin="sage"] .welcome-field select{background:rgba(8,28,17,.8);border-color:rgba(207,238,182,.4);color:#fff;}
+:root[data-skin="sage"] .welcome-field select option{background:#123021;color:#fff;}
+:root[data-skin="sage"] .welcome-enter[style]{border-color:rgba(207,238,182,.6) !important;color:#eefbe2 !important;}
+:root[data-skin="sage"] .act-modal-box,:root[data-skin="sage"] .fin-on .act-modal-box{background:linear-gradient(150deg,#1d5233 0%,#0c2217 100%);border-color:rgba(207,238,182,.45);}
+:root[data-skin="sage"] .act-modal-title{color:#fff;} :root[data-skin="sage"] .act-modal-subtitle,:root[data-skin="sage"] .act-footer-notice,:root[data-skin="sage"] .act-wa-hint{color:#e2f1da;opacity:1;}
+:root[data-skin="sage"] .act-wa-hint b,:root[data-skin="sage"] .act-section-label,:root[data-skin="sage"] .act-divider span,:root[data-skin="sage"] .fo-l{color:var(--sage-lime);opacity:1;}
+:root[data-skin="sage"] .act-modal-close{color:#fff;border-color:rgba(207,238,182,.5);background:rgba(255,255,255,.1);}
+:root[data-skin="sage"] .act-status-banner.trial{background:rgba(207,238,182,.12);border-color:rgba(207,238,182,.45);}
+:root[data-skin="sage"] .act-key-card{background:rgba(7,24,15,.55);border-color:rgba(207,238,182,.3);}
+:root[data-skin="sage"] .act-divider:before,:root[data-skin="sage"] .act-divider:after{background:rgba(207,238,182,.3);}
+:root[data-skin="sage"] .act-key-input:not(.error),:root[data-skin="sage"] .fin-on .fo-i{background:rgba(7,24,15,.8);border-color:rgba(207,238,182,.45);color:#fff;}
+:root[data-skin="sage"] .act-key-input:focus,:root[data-skin="sage"] .fin-on .fo-i:focus{border-color:var(--sage-lime);box-shadow:0 0 0 3px rgba(207,238,182,.22);}
+:root[data-skin="sage"] .act-key-input::placeholder,:root[data-skin="sage"] .fin-on .fo-i::placeholder{color:#b4cdb4;}
+:root[data-skin="sage"] .act-paste-btn{background:rgba(207,238,182,.12);border-color:rgba(207,238,182,.5);color:#eefbe2;} :root[data-skin="sage"] .act-paste-btn:hover{background:rgba(207,238,182,.24);border-color:var(--sage-lime);}
+:root[data-skin="sage"] .act-btn-whatsapp{background:linear-gradient(135deg,#15803f 0%,#0d6a4c 100%);box-shadow:0 8px 22px rgba(4,18,10,.35);}
+:root[data-skin="sage"] .fo-link{color:#dff5cb;}
+:root[data-skin="sage"] .act-modal-box [style*="#F3DFA3"]{color:var(--sage-lime) !important;} :root[data-skin="sage"] .act-modal-box [style*="#D8E8FF"]{color:#e2f1da !important;opacity:1 !important;}
+:root[data-skin="sage"] .act-modal-box div[style*="background:rgba(243,223,163"]{background:rgba(207,238,182,.16) !important;}
+/* ضبط الأسطر على الشاشات الصغيرة */
+:root[data-skin="sage"] .act-submit-btn{justify-content:center;}
+:root[data-skin="sage"] .section-title>span:first-child{flex:1 1 200px;}
+:root[data-skin="sage"] .year-card h3{margin-top:22px;}
+:root[data-skin="sage"] .topbar-title,:root[data-skin="sage"] #topbar button{white-space:nowrap;}
+@media (max-width:1040px){:root[data-skin="sage"] .topbar-date,:root[data-skin="sage"] .search-btn-shortcut{display:none;}:root[data-skin="sage"] .topbar-right{gap:8px;}}
+@media (max-width:760px){:root[data-skin="sage"] .topbar-title{font-size:16.5px;overflow:hidden;text-overflow:ellipsis;}:root[data-skin="sage"] .topbar-right{gap:6px;flex-shrink:0;}:root[data-skin="sage"] #topbar #topbarLicenseBtn{font-size:11.5px;padding:7px 9px;}:root[data-skin="sage"] #topbar .theme-toggle span{display:none;}:root[data-skin="sage"] #topbar .theme-toggle{padding:8px;}}
+:root[data-skin="sage"] #g1 stop:first-child{stop-color:#e3f6d1;} :root[data-skin="sage"] #g1 stop:last-child{stop-color:#6fbf78;}
+:root[data-skin="sage"] #g2 stop:nth-child(1){stop-color:#123021;} :root[data-skin="sage"] #g2 stop:nth-child(2){stop-color:#1d5636;} :root[data-skin="sage"] #g2 stop:nth-child(3){stop-color:#8fd09a;}
+:root[data-skin="sage"] .nav-item.active[data-v="previousYears"]{font-size:13.8px;} :root[data-skin="sage"] .year-card h3{margin-top:30px;}
+@media (min-width:761px) and (max-height:800px){:root[data-skin="sage"] .nav{gap:2px;padding-top:6px;padding-bottom:4px;}:root[data-skin="sage"] .nav-item{padding-top:5px;padding-bottom:5px;}:root[data-skin="sage"] .nav-foot{padding:7px 14px 9px;}:root[data-skin="sage"] #sidebar .sidebar-lic-badge{margin:3px 8px;padding:8px 12px;}}
 </style>
 </head>
 <body>
@@ -2026,7 +2270,7 @@ img,svg{max-width:100%;}
         <div class="topbar-title" id="pageTitle">لوحة التحكم</div>
       </div>
       <div class="topbar-right">
-        <button class="topbar-search-btn" id="topbarLicenseBtn" onclick="openActivationModal()" title="إدارة ترخيص وتفعيل البرنامج" style="display:inline-flex;align-items:center;gap:6px;">
+        <button class="topbar-search-btn" id="topbarLicenseBtn" onclick="openActivationModal()" title="تفاصيل التفعيل" style="display:inline-flex;align-items:center;gap:6px;">
           <!-- Dynamically populated -->
         </button>
         <button class="topbar-search-btn" id="topbarLockBtn" onclick="lockScreenNow()" title="قفل الشاشة الآن" style="display:none;background:rgba(201,162,39,.12);border-color:var(--gold);color:var(--gold);">
@@ -2090,7 +2334,7 @@ img,svg{max-width:100%;}
    حسابات المدارس الأهلية
    تخزين البيانات محلياً عبر localStorage
 ============================================================ */
-const APP_VERSION = '28';
+const APP_VERSION = '29';
 const STORE_KEY = 'nibras_finance_v1';
 const UNSAVED_FLAG = 'nibras_finance_unsaved';
 const BIG_STORE_FLAG = 'nibras_finance_big'; // '1' = أحدث البيانات في المخزن الموسع
@@ -2277,15 +2521,14 @@ function printWatermarkHtml(){
 /* receipt: {no, date, year} للوصولات فقط، فيظهر رقم الوصل بجانب تاريخه */
 function printReportHeader(reportTitle, receipt){
   const badge = 'display:flex;gap:8px;align-items:stretch;flex-shrink:0;';
-  return `<div class="print-header"><div class="print-header-inner">
+  return `<div class="print-header"${receipt ? ` data-receipt="${Number(receipt.no)||0}"` : ''}><div class="print-header-inner">
     <div class="print-logo">${schoolLogoHtml()}</div>
     <div class="print-header-main">
       <h1>${state.settings.schoolName}</h1>
-      <div class="report-name">${reportTitle}</div>
-      <div class="sub">العام الدراسي: ${receipt && receipt.year ? escapeHtml(receipt.year) : currentAcademicYear()}</div>
+      <div class="print-subline"><span class="report-name">${reportTitle}</span><span class="sub">العام الدراسي: ${receipt && receipt.year ? escapeHtml(receipt.year) : currentAcademicYear()}</span></div>
     </div>
     ${receipt ? `<div style="${badge}">
-      <div class="print-date-badge" style="background:#fff;color:#0F2A43;border-color:#E7C15C;">رقم الوصل<br><span style="font-size:16px;font-weight:900;">${fmtReceiptNo(receipt.no)}</span></div>
+      <div class="print-date-badge" style="background:#fff;color:#0F2A43;border-color:#E7C15C;">رقم الوصل<br><span style="font-size:14.5px;font-weight:900;">${fmtReceiptNo(receipt.no)}</span></div>
       <div class="print-date-badge">تاريخ الوصل<br>${fmtDate(receipt.date)}</div>
     </div>` : `<div class="print-date-badge">تاريخ الطباعة<br>${fmtDate(todayStr())}</div>`}
   </div></div>`;
@@ -2315,7 +2558,7 @@ function defaultState(){
   const st1='stage_1', st2='stage_2', st3='stage_3';
   const s1a='sec_1_a', s1b='sec_1_b', s2a='sec_2_a', s3a='sec_3_a';
   return {
-    settings:{ schoolName:'حسابات المدارس الأهلية', principalName:'الأستاذ علي حسين', schoolType:'ابتدائية', schoolGender:'مختلطة', logo:'', academicYear:'2026-2027', academicStartDate:'2026-09-01', startMonthIndex:9, defaultMonths:9, theme:'night', onboarded:checkPersistentOnboarding(), lockEnabled:(checkPersistentLock().enabled), passcode:(checkPersistentLock().passcode || '') },
+    settings:{ schoolName:'حسابات المدارس الأهلية', principalName:'الأستاذ علي حسين', schoolType:'ابتدائية', schoolGender:'مختلطة', logo:'', academicYear:'2026-2027', academicStartDate:'2026-09-01', startMonthIndex:9, defaultMonths:9, theme:'sage', onboarded:checkPersistentOnboarding(), lockEnabled:(checkPersistentLock().enabled), passcode:(checkPersistentLock().passcode || '') },
     stages:[
       {id:st1, name:'الأول ابتدائي', sections:[{id:s1a, name:'أ'}, {id:s1b, name:'ب'}]},
       {id:st2, name:'الثاني ابتدائي', sections:[{id:s2a, name:'أ'}]},
@@ -2610,8 +2853,13 @@ function shrinkLogo(dataUrl){
   });
 }
 function applyTheme(){
-  const theme = state?.settings?.theme === 'night' ? 'night' : 'day';
+  // المظهر الافتراضي «زيتوني هادئ». من بقي على الافتراضي السابق (الليلي) ينتقل إليه مرة واحدة، ومن اختار النهاري يبقى عليه
+  const st = state?.settings;
+  if(st && !st.themeRev){ if(st.theme !== 'day') st.theme = 'sage'; st.themeRev = 1; }
+  const theme = st?.theme === 'night' ? 'night' : 'day', skin = theme === 'day' && st?.theme !== 'day' ? 'sage' : '';
   document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-skin', skin);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', skin ? '#163224' : '#0F2A43');
   const txt = document.getElementById('themeToggleText');
   const btn = document.getElementById('themeToggle');
   if(txt) txt.textContent = theme === 'night' ? 'نهاري' : 'ليلي';
@@ -2623,7 +2871,9 @@ function applyTheme(){
   }
 }
 function toggleTheme(){
-  state.settings.theme = state.settings.theme === 'night' ? 'day' : 'night';
+  const st = state.settings;
+  if(st.theme === 'night') st.theme = st.lightTheme === 'day' ? 'day' : 'sage';
+  else { st.lightTheme = st.theme; st.theme = 'night'; }
   saveState();
   applyTheme();
   render();
@@ -2692,7 +2942,7 @@ let pendingPrintHtml = '';
 function renderNav(){
   const nav = document.getElementById('navList');
   nav.innerHTML = VIEWS.map(v=>`
-    <div class="nav-item ${v.id===currentView?'active':''}" onclick="goTo('${v.id}')">
+    <div class="nav-item ${v.id===currentView?'active':''}" data-v="${v.id}" onclick="goTo('${v.id}')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${NAV_ICONS[v.id]}</svg>
       <span>${viewLabel(v.id)}</span>
     </div>`).join('');
@@ -2878,6 +3128,37 @@ function render(){
   else if(currentView==='settings') c.innerHTML = viewSettings();
   if(currentView==='students') afterRenderStudents();
   if(currentView==='settings') fillStorageInfo();
+  try { dressStatCards(); } catch(e) {}
+}
+/* شكل بطاقات الأرقام في مظهر «زيتوني هادئ»: أيقونة ولون لكل نوع ونسبة إنجاز. شكل فقط، لا يمس الأرقام */
+function statPct(a, b){ a = Number(a)||0; b = Number(b)||0; return b > 0 ? Math.max(0, Math.min(100, Math.round(a/b*100))) : ''; }
+const STAT_LOOK = [
+  [/صافي|ربح|أرباح/, 'M3 17l6-6 4 4 8-9M15 6h6v6', ''],
+  [/متبق|القصور|لم يُدفع|متأخر|غير المسدد|غير مسدد|ذمم/, 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', ''],
+  [/باص/, 'M5 5h14a2 2 0 0 1 2 2v9H3V7a2 2 0 0 1 2-2ZM3 11h18M9 5v6M15 5v6M7.5 19.5v-3M16.5 19.5v-3', ''],
+  [/حوافز|خصوم/, 'M12 3l2.6 5.6 6 .7-4.4 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.4 9.3l6-.7L12 3Z', ''],
+  [/رواتب|راتب/, 'M3 7h18v11H3zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6 10v5M18 10v5', ''],
+  [/مصروف|الصادر|البنود/, 'M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6', 'clay'],
+  [/عدد|إجمالي عدد/, 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.3M18 14.6c2.1.8 3.5 2.7 3.5 5.4', ''],
+  [/واردات أخرى|الواردات الأخرى/, 'M4 9l1.5-5h13L20 9M4 9h16M5 9v11h14V9M10 20v-6h4v6', 'olive'],
+  [/وارد المدرسة/, 'M3 10l9-6 9 6M5 10v9M10 10v9M14 10v9M19 10v9M3 20h18', ''],
+  [/مسدد|تسديد|المدفوع|إيراد/, 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM8 12.3l2.8 2.7L16 9.5', '']
+];
+function dressStatCards(){
+  if(document.documentElement.getAttribute('data-skin') !== 'sage') return;
+  document.querySelectorAll('#content .stat-card').forEach(c => {
+    if(c.querySelector('.sc-ico')) return;
+    const label = c.querySelector('.stat-label')?.textContent || '';
+    const look = STAT_LOOK.find(x => x[0].test(label)) || [0, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H10', ''];
+    if(look[2] && !c.classList.contains('red')) c.dataset.tone = look[2];
+    if(/D97706/i.test(c.getAttribute('style') || '')) c.dataset.tone = 'amber';
+    c.insertAdjacentHTML('afterbegin', `<span class="sc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${look[1]}"/></svg></span>`);
+    const v = c.querySelector('.stat-value'), n = v ? v.textContent.trim().length : 0;
+    if(n > 14) v.classList.add(n > 18 ? 'sc-xl' : 'sc-long');
+    const p = c.dataset.pct;
+    if(p) c.insertAdjacentHTML('beforeend', `<div class="sc-bar"><span>${escapeHtml(c.dataset.pctLabel || '')}</span><i><u style="width:${Number(p)}%"></u></i><b>${Number(p)}%</b></div>`);
+  });
+  document.querySelectorAll('#content .stats-grid').forEach(g => g.classList.toggle('sc-5', g.children.length === 5));
 }
 
 /* ============================================================
@@ -2893,12 +3174,12 @@ function viewDashboard(){
     <span style="font-size:12px;color:var(--text-soft);font-weight:600;">العام الدراسي: <b>${state.settings.academicYear || currentAcademicYear()}</b></span>
   </div>
   <div class="stats-grid">
-    <div class="stat-card gold" onclick="drillSchoolRevenue()" title="انقر لعرض تفاصيل وارد المدرسة لجميع ${t.learnersDef}" style="border-right-width:5px;">
+    <div class="stat-card gold" data-feat onclick="drillSchoolRevenue()" title="انقر لعرض تفاصيل وارد المدرسة لجميع ${t.learnersDef}" style="border-right-width:5px;">
       <div class="stat-label" style="font-weight:900;color:var(--gold);">وارد المدرسة (مجموع المقرر)</div>
       <div class="stat-value" style="color:var(--gold);font-size:22px;font-weight:900;">${fmtMoney(s.studentTotalFee)}</div>
       <div style="font-size:11.5px;color:var(--text-soft);margin-top:3px;">مجموع المقرر السنوي لجميع ${t.learnersDef}</div>
     </div>
-    <div class="stat-card green" onclick="drillStudentsPaid()" title="انقر لعرض المسددين">
+    <div class="stat-card green" data-pct="${statPct(s.studentsPaid, s.studentTotalFee)}" data-pct-label="نسبة التحصيل" onclick="drillStudentsPaid()" title="انقر لعرض المسددين">
       <div class="stat-label">المسدد من ${t.learnersDef} (حتى الآن)</div>
       <div class="stat-value">${fmtMoney(s.studentsPaid)}</div>
       <div style="font-size:11.5px;color:var(--text-soft);margin-top:3px;">إجمالي المقبوضات السنوية المستلمة</div>
@@ -2931,7 +3212,7 @@ function viewDashboard(){
       <div class="stat-value" style="color:#D97706;font-size:22px;font-weight:900;">${fmtMoney(s.teachDueMonth)}</div>
       <div style="font-size:11.5px;color:var(--text-soft);margin-top:3px;">إجمالي المستحق لكادر المدرسة لهذا الشهر</div>
     </div>
-    <div class="stat-card green" onclick="drillTeachPaidMonth()" title="انقر لعرض الرواتب المصروفة">
+    <div class="stat-card green" data-pct="${statPct(s.teachPaidMonth, s.teachDueMonth)}" data-pct-label="نسبة الصرف" onclick="drillTeachPaidMonth()" title="انقر لعرض الرواتب المصروفة">
       <div class="stat-label">رواتب ${t.educatorsDef} المدفوعة هذا الشهر</div>
       <div class="stat-value">${fmtMoney(s.teachPaidMonth)}</div>
       <div style="font-size:11.5px;color:var(--text-soft);margin-top:3px;">الرواتب المصروفة فعلياً لشهر ${s.curMonthName}</div>
@@ -2951,7 +3232,7 @@ function viewDashboard(){
       <div class="stat-value">${fmtMoney(s.expensesMonth)}</div>
       <div style="font-size:11.5px;color:var(--text-soft);margin-top:3px;">المصاريف المسجلة في هذا الشهر</div>
     </div>
-    <div class="stat-card ${s.netMonth>=0?'green':'red'}" onclick="drillNetMonth()">
+    <div class="stat-card ${s.netMonth>=0?'green':'red'}" data-wide="2" onclick="drillNetMonth()">
       <div class="stat-label">صافي أرباح شهر ${s.curMonthName}</div>
       <div class="stat-value">${fmtMoney(s.netMonth)}</div>
       <div style="font-size:11.5px;color:var(--text-soft);margin-top:3px;">(إيرادات الشهر + الواردات الأخرى − الرواتب المصروفة − المصروفات)</div>
@@ -2981,12 +3262,12 @@ function viewDashboard(){
       <div class="stat-value">${fmtMoney(s.expensesTotal)}</div>
       <div style="font-size:11.5px;color:var(--text-soft);margin-top:3px;">المشتريات والمصروفات التشغيلية</div>
     </div>
-    <div class="stat-card red" onclick="drillTotalSpent()">
+    <div class="stat-card red" data-wide="1" onclick="drillTotalSpent()">
       <div class="stat-label">إجمالي الصادر العام</div>
       <div class="stat-value">${fmtMoney(s.totalSpent)}</div>
       <div style="font-size:11.5px;color:var(--text-soft);margin-top:3px;">(مجموع الرواتب + المصروفات)</div>
     </div>
-    <div class="stat-card ${s.net>=0?'green':'red'}" onclick="drillNetProfit()" style="grid-column:span 2;">
+    <div class="stat-card ${s.net>=0?'green':'red'}" data-feat data-wide="3" onclick="drillNetProfit()" style="grid-column:span 2;">
       <div class="stat-label">صافي الأرباح العام للمدرسة</div>
       <div class="stat-value" style="font-size:22px;font-weight:900;">${fmtMoney(s.net)}</div>
       <div style="font-size:11.5px;color:var(--text-soft);margin-top:3px;">المسدد من ${t.learnersDef} + الواردات الأخرى − المصروفات − الرواتب المدفوعة</div>
@@ -3128,7 +3409,7 @@ function drillTeachDueMonth(){
     return [
       t.name,
       t.phone || '—',
-      fmtMoney(t.monthlySalary),
+      payRateLabel(t),
       mData.hasIncentive ? `<span class="sal-badge-bonus">${fmtMoney(mData.incentive)}</span>` : '—',
       `<span class="money" style="font-weight:900;">${fmtMoney(mData.totalDue)}</span>`,
       `<span class="money" style="color:var(--green);">${fmtMoney(mData.paid)}</span>`,
@@ -3237,7 +3518,7 @@ function drillStudentsCount(){
 function drillTeachersCount(){
   openDashboardReport(`قائمة ${terms().educatorsDef}`, ['الاسم','الهاتف','الراتب الشهري','الحوافز','المدفوع','المتبقي'], state.teachers.map(t=>{
     const tt = teacherTotals(t);
-    return [t.name, t.phone||'—', `<span class="money">${fmtMoney(t.monthlySalary)}</span>`, fmtMoney(teacherBonusTotal(t)), fmtMoney(tt.paid), fmtMoney(tt.remaining)];
+    return [t.name, t.phone||'—', `<span class="money">${payRateLabel(t)}</span>`, fmtMoney(teacherBonusTotal(t)), fmtMoney(tt.paid), fmtMoney(tt.remaining)];
   }), [{label:`عدد ${terms().educatorsDef}`, value:state.teachers.length}]);
 }
 function drillStudentsPaid(){
@@ -3911,7 +4192,7 @@ function receiptWaLink(no){
     const m = getTeacherMonthData(r.owner, r.month, r.year);
     if(!(m.paid > 0)) return '';
     phone = r.owner.phone; head = 'وصل راتب'; date = m.paidDate;
-    L.push(line('الاسم', r.owner.name), line('راتب شهر', `${r.month} ${r.year||''}`), line('المستحق', fmtMoney(m.totalDue)), line('المستلم', fmtMoney(m.paid)), line('المتبقي', fmtMoney(m.remaining)));
+    L.push(line('الاسم', r.owner.name), line(m.lectures ? 'أجور محاضرات شهر' : 'راتب شهر', `${r.month} ${r.year||''}`), ...(m.lectures ? [line('المحاضرات', lecturesText(m.lectures))] : []), ...(m.discount > 0 ? [line('الخصم', fmtMoney(m.discount) + (m.discountReason ? ` (${m.discountReason})` : ''))] : []), line('المستحق', fmtMoney(m.totalDue)), line('المستلم', fmtMoney(m.paid)), line('المتبقي', fmtMoney(m.remaining)));
   } else if(r.type === 'bonus'){
     phone = r.owner.phone; head = 'وصل حافز';
     L.push(line('الاسم', r.owner.name), line('المبلغ', fmtMoney(x.amount)));
@@ -3970,8 +4251,8 @@ function printPaymentReceipt(s, payment, archive){
     <div class="print-meta">
       <div>${terms().learnerDef}: <b>${escapeHtml(s.fullName)}</b></div>
       <div>المرحلة: <b>${escapeHtml(stage ? stage.name : '—')} / ${escapeHtml(section ? section.name : '—')}</b></div>
+      ${isInst || payment.monthLabel ? `<div>وذلك عن: <b>${escapeHtml(current.name)}</b></div>${count ? `<div>الأقساط المسددة: <b>${paidInst} من ${count}</b></div>` : ''}` : ''}
     </div>
-    ${isInst || payment.monthLabel ? `<div class="print-meta"><div>وذلك عن: <b>${escapeHtml(current.name)}</b></div>${count ? `<div>الأقساط المسددة: <b>${paidInst} من ${count}</b></div>` : ''}</div>` : ''}
     <div class="print-summary">
       <div class="box">المبلغ المستلم<b>${fmtMoney(payment.amount)}</b></div>
       <div class="box">المبلغ الكلي<b>${fmtMoney(total)}</b></div>
@@ -4156,9 +4437,31 @@ let teachersViewMode = 'monthly'; // 'monthly' or 'summary'
 let teachersSearchQuery = '';
 let studentSearchQuery = '';
 
-function getAcademicMonthsList(){
+/* الأشهر المعروضة في جدول الرواتب: من شهر واحد إلى 12، ابتداءً من الشهر الذي يختاره المستخدم (الأصل 10 من أيلول) */
+function monthsRange(){
+  const count = Math.min(12, Math.max(1, Number(state?.teachersMonthCount) || 10));
+  return {count, from:Math.min(12 - count, Math.max(0, Number(state?.teachersMonthFrom) || 0))};
+}
+function monthsCountText(n){ return n === 1 ? 'شهر واحد' : n === 2 ? 'شهران' : n <= 10 ? `${n} أشهر` : `${n} شهراً`; }
+/* مجاميع المدرس: للسنة كلها، أو للأشهر المعروضة فقط إذا كانت أقل من 10 */
+function shownTotals(t, months){
+  if(months.length >= 10) return {...teacherTotals(t), bonus:teacherBonusTotal(t)};
+  const r = {due:0, paid:0, remaining:0, bonus:0};
+  months.forEach(m => {
+    const d = getTeacherMonthData(t, m.name, m.year);
+    r.due += d.isRecorded ? d.totalDue : d.extraBonusTotal; r.paid += d.paid; r.bonus += d.incentive;
+  });
+  r.remaining = Math.max(0, r.due - r.paid);
+  return r;
+}
+/* سجل المدرس وكشفه: أشهر الدراسة وكل شهر مسجل، مهما كان عدد الأشهر المعروضة في الجدول */
+function teacherRecordMonths(t){
+  const n = Math.max(10, monthsRange().count);
+  return getAcademicMonthsList(true).filter((m, i) => i < n || getTeacherMonthData(t, m.name, m.year).isRecorded);
+}
+function getAcademicMonthsList(all){
   const startMonthIndex = state?.settings?.startMonthIndex || 9; // 9 = September (أيلول)
-  const count = state?.teachersMonthCount || 10; // 10 months (أيلول to حزيران) or 12
+  const count = 12;
   const list = [];
   const yr = state?.settings?.academicYear || currentAcademicYear();
   const parts = yr.split('-');
@@ -4178,7 +4481,33 @@ function getAcademicMonthsList(){
       colHeader: `راتب شهر ${ARABIC_MONTHS[mIdx]}`
     });
   }
-  return list;
+  if(all) return list;
+  const r = monthsRange();
+  return list.slice(r.from, r.from + r.count);
+}
+
+/* ============================================================
+   طريقة دفع الرواتب: راتب شهري ثابت (الأصلية) أو أجور محاضرات
+   • t.payType='lectures' وt.lectureRate للمحاضر، ويكون monthlySalary صفراً حتى تُسجل محاضرات الشهر (fixedSalary يحفظ راتبه السابق).
+   • قيد الشهر: due = المستحق بعد الخصم، فتبقى كل المجاميع والأرباح كما هي. ويُحفظ معه discount وdiscountReason وlectures:{count, rate}.
+============================================================ */
+function isLecturer(t){ return !!t && t.payType === 'lectures'; }
+function payRateLabel(t){ return isLecturer(t) ? `${fmtMoney(t.lectureRate)} <small>للمحاضرة</small>` : fmtMoney(t.monthlySalary); }
+function setTeacherPay(t, type, value){
+  value = Math.max(0, Number(value) || 0);
+  if(type === 'lectures'){
+    if(!isLecturer(t)) t.fixedSalary = Number(t.monthlySalary) || 0;
+    t.payType = 'lectures'; t.lectureRate = value; t.monthlySalary = 0;
+  } else {
+    if(isLecturer(t)){ delete t.payType; delete t.fixedSalary; }
+    t.monthlySalary = value;
+  }
+}
+function lecturesText(l){ return l ? `${l.count} محاضرة × ${fmtMoney(l.rate)}` : ''; }
+/* سطر توضيحي تحت المبلغ: عدد المحاضرات والخصم. فارغ للرواتب العادية */
+function payDetailHtml(d){
+  return (d.lectures ? `<div style="font-size:10.5px;opacity:.85;">${lecturesText(d.lectures)}</div>` : '')
+    + (d.discount > 0 ? `<div style="font-size:10.5px;color:var(--red,#b91c1c);">خصم: ${fmtMoney(d.discount)}</div>` : '');
 }
 
 function getTeacherMonthData(t, monthName, year){
@@ -4212,13 +4541,21 @@ function getTeacherMonthData(t, monthName, year){
   const paid = entryPaid + extraBonusPaid;
   const remaining = Math.max(0, totalDue - paid);
   const isRecorded = !!entry;
-  const isPaid = isRecorded && paid > 0 && remaining <= 0;
+  // due هو المستحق بعد الخصم، وgross قبله
+  const discount = entry ? Number(entry.discount || 0) : 0;
+  const gross = baseDue + discount;
+  const lectures = entry ? (entry.lectures || null) : null;
+  const isPaid = isRecorded && (paid > 0 || discount > 0) && remaining <= 0;
   const isPartial = isRecorded && paid > 0 && remaining > 0;
   const hasIncentive = incentive > 0;
 
   return {
     entry,
     baseDue,
+    gross,
+    discount,
+    discountReason: entry?.discountReason || '',
+    lectures,
     incentive,
     entryIncentive,
     extraBonusTotal,
@@ -4244,6 +4581,7 @@ function renderTeacherMonthCell(t, m){
         <div class="sal-card paid">
           <div class="sal-val" style="color:var(--green)">${fmtMoney(data.paid)}</div>
           ${data.hasIncentive ? `<div class="sal-badge-bonus"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> حافز: ${fmtMoney(data.incentive)}</div>` : ''}
+          ${payDetailHtml(data)}
           <div class="sal-badge-status paid">✓ مسدد بالكامل</div>
         </div>
       </td>
@@ -4255,6 +4593,7 @@ function renderTeacherMonthCell(t, m){
           <div class="sal-val" style="color:var(--green)">مدفوع: ${fmtMoney(data.paid)}</div>
           <div class="sal-sub" style="color:var(--red);font-weight:700;">متبقي: ${fmtMoney(data.remaining)}</div>
           ${data.hasIncentive ? `<div class="sal-badge-bonus">⭐ حافز: ${fmtMoney(data.incentive)}</div>` : ''}
+          ${payDetailHtml(data)}
           <div class="sal-badge-status partial">تسديد جزئي</div>
         </div>
       </td>
@@ -4264,6 +4603,7 @@ function renderTeacherMonthCell(t, m){
       <td class="month-cell" onclick="openMonthSalaryModal('${t.id}', '${m.name}', '${m.year}')" title="انقر لتسديد راتب شهر ${m.name}">
         <div class="sal-card unpaid">
           <div class="sal-sub" style="color:var(--red);font-weight:800;">مستحق: ${fmtMoney(data.totalDue)}</div>
+          ${payDetailHtml(data)}
           ${data.hasIncentive ? `<div class="sal-badge-bonus">⭐ حافز: ${fmtMoney(data.incentive)}</div>` : ''}
           <button class="sal-btn-quick" onclick="event.stopPropagation(); openMonthSalaryModal('${t.id}', '${m.name}', '${m.year}')">تسديد الراتب</button>
         </div>
@@ -4273,7 +4613,7 @@ function renderTeacherMonthCell(t, m){
     return `
       <td class="month-cell" onclick="openMonthSalaryModal('${t.id}', '${m.name}', '${m.year}')" title="انقر لتسجيل وصرف راتب شهر ${m.name}">
         <div class="sal-card empty">
-          <div class="sal-hint-amount">${fmtMoney(t.monthlySalary)}</div>
+          <div class="sal-hint-amount">${isLecturer(t) ? "بالمحاضرات" : fmtMoney(t.monthlySalary)}</div>
           <button class="sal-btn-quick" onclick="event.stopPropagation(); openMonthSalaryModal('${t.id}', '${m.name}', '${m.year}')">
             <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg> تسديد
           </button>
@@ -4345,13 +4685,18 @@ function viewTeachers(){
           <input type="text" class="search-box" style="padding:7px 12px;font-size:12.5px;width:100%;margin:0;" placeholder="بحث باسم المعلم أو الهاتف..." value="${escapeHtml(teachersSearchQuery)}" oninput="searchTeachers(this.value)">
         </div>
 
-        <button type="button" class="btn btn-outline" style="font-size:12px;padding:6px 12px;" onclick="toggleMonthsCount()" title="التبديل بين 10 أشهر (العام الدراسي) و12 شهراً">
-          ${(state?.teachersMonthCount||10) === 12 ? 'عرض 10 أشهر دراسية' : 'عرض 12 شهراً كاملاً'}
-        </button>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800;">
+          <span>الأشهر المعروضة</span>
+          <select id="tm_count" style="width:auto;padding:6px 10px;font-size:12.5px;" onchange="setMonthsRange(this.value, document.getElementById('tm_from').value)">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${months.length===i+1?'selected':''}>${monthsCountText(i+1)}</option>`).join('')}</select>
+          <span>ابتداءً من</span>
+          <select id="tm_from" style="width:auto;padding:6px 10px;font-size:12.5px;" ${months.length===12?'disabled':''} onchange="setMonthsRange(document.getElementById('tm_count').value, this.value)">${getAcademicMonthsList(true).slice(0, 13 - months.length).map((m,i)=>`<option value="${i}" ${monthsRange().from===i?'selected':''}>${m.name}</option>`).join('')}</select>
+        </div>
       </div>
 
       <!-- أزرار الإجراءات الرئيسية -->
       <div class="toolbar-group">
+        <button class="btn btn-outline" onclick="payMethodModal()">طريقة دفع الرواتب</button>
+        ${state.teachers.some(t => isLecturer(t) || (t.entries||[]).some(e => e.lectures)) ? `<button class="btn btn-green" onclick="lecturesMonthModal()">محاضرات الشهر</button>` : ''}
         <button class="btn btn-outline" onclick="disburseAllMonthModal()" style="border-color:var(--navy);color:var(--navy);">
           <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           صرف راتب شهر للكادر
@@ -4394,11 +4739,11 @@ function renderMonthlyPayrollTable(teachersList, months){
   let grandBasic = 0, grandPaid = 0, grandRemaining = 0, grandBonuses = 0, grandDue = 0;
   teachersList.forEach(t => {
     grandBasic += Number(t.monthlySalary || 0);
-    const tt = teacherTotals(t);
+    const tt = shownTotals(t, months);
     grandDue += tt.due;
     grandPaid += tt.paid;
     grandRemaining += tt.remaining;
-    grandBonuses += teacherBonusTotal(t);
+    grandBonuses += tt.bonus;
   });
 
   return `
@@ -4406,7 +4751,7 @@ function renderMonthlyPayrollTable(teachersList, months){
     <div style="padding:12px 18px;background:rgba(15,42,67,.03);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <div style="font-weight:800;color:var(--navy);font-size:14px;display:flex;align-items:center;gap:6px;">
         <span>مسير الرواتب الشهري المعتمد لعام (${state.settings.academicYear || currentAcademicYear()})</span>
-        <span class="badge badge-teal" style="font-size:11.5px;">${months.length} أشهر</span>
+        <span class="badge badge-teal" style="font-size:11.5px;">${monthsCountText(months.length)}</span>${months.length < 10 ? ' <span style="font-size:11.5px;color:var(--text-soft);">المجاميع للأشهر المعروضة</span>' : ''}
       </div>
       <div style="font-size:12px;color:var(--text-soft);">
         💡 انقر على أي خلية شهر لتسجيل الصرف، إضافة حافز، أو طباعة وصل استلام
@@ -4429,15 +4774,15 @@ function renderMonthlyPayrollTable(teachersList, months){
         </thead>
         <tbody>
           ${teachersList.map((t, idx) => {
-            const tt = teacherTotals(t);
-            const bonusTotal = teacherBonusTotal(t);
+            const tt = shownTotals(t, months);
+            const bonusTotal = tt.bonus;
             return `
             <tr>
               <td class="sticky-col">
                 <div style="font-weight:800;color:var(--navy);font-size:14px;">${t.name}</div>
                 <div style="font-size:11px;color:var(--text-soft);">${t.phone || '—'}</div>
               </td>
-              <td class="money" style="text-align:center;font-weight:800;">${fmtMoney(t.monthlySalary)}</td>
+              <td class="money" style="text-align:center;font-weight:800;">${payRateLabel(t)}</td>
               ${months.map(m => renderTeacherMonthCell(t, m)).join('')}
               <td class="money" style="text-align:center;font-weight:800;">${fmtMoney(tt.due)}</td>
               <td class="money" style="text-align:center;"><span class="badge badge-gold">${fmtMoney(bonusTotal)}</span></td>
@@ -4510,7 +4855,7 @@ function renderTeachersSummaryTable(teachersList){
           <td>${i+1}</td>
           <td><b>${t.name}</b></td>
           <td>${t.phone || '—'}</td>
-          <td class="money">${fmtMoney(t.monthlySalary)}</td>
+          <td class="money">${payRateLabel(t)}</td>
           <td><span class="badge badge-gold">${fmtMoney(bonusTotal)}</span></td>
           <td class="money">${fmtMoney(tt.due)}</td>
           <td class="money" style="color:var(--green)">${fmtMoney(tt.paid)}</td>
@@ -4558,11 +4903,12 @@ function searchTeachers(val){
   }
 }
 
-function toggleMonthsCount(){
-  state.teachersMonthCount = (state.teachersMonthCount || 10) === 12 ? 10 : 12;
+function setMonthsRange(count, from){
+  state.teachersMonthCount = Number(count);
+  state.teachersMonthFrom = Number(from);
+  state.teachersMonthFrom = monthsRange().from;
   saveState();
   render();
-  toast(`تم التبديل إلى عرض ${state.teachersMonthCount} شهراً`);
 }
 
 /* ============================================================
@@ -4573,9 +4919,11 @@ function openMonthSalaryModal(tid, monthName, year){
   const t = state.teachers.find(x => x.id === tid);
   if(!t) return;
   const mData = getTeacherMonthData(t, monthName, year);
-  const defDue = mData.isRecorded ? mData.baseDue : (t.monthlySalary || 0);
+  const lec = mData.isRecorded ? !!mData.lectures : isLecturer(t);
+  const defCount = mData.lectures ? mData.lectures.count : '', defRate = mData.lectures ? mData.lectures.rate : (t.lectureRate || '');
+  const defDue = mData.isRecorded ? mData.gross : (t.monthlySalary || 0);
   const defIncentive = mData.entryIncentive || 0; // الحوافز المنفصلة محسوبة وحدها ولا تُكرر هنا
-  const initialTotal = defDue + defIncentive;
+  const initialTotal = defDue - mData.discount + defIncentive;
   const defPaid = mData.isRecorded ? mData.entryPaid : initialTotal;
 
   openModal(`صرف وتسديد راتب — شهر ${monthName} (${year})`, `
@@ -4584,7 +4932,7 @@ function openMonthSalaryModal(tid, monthName, year){
         <div>
           <div style="font-size:16px;font-weight:900;color:var(--navy);">${t.name}</div>
           <div style="font-size:12px;color:var(--text-soft);margin-top:2px;">
-            الهاتف: <b>${t.phone || '—'}</b> | الراتب الشهري المعتمد: <b>${fmtMoney(t.monthlySalary)}</b>
+            الهاتف: <b>${t.phone || '—'}</b> | ${isLecturer(t) ? 'أجر المحاضرة' : 'الراتب الشهري المعتمد'}: <b>${fmtMoney(isLecturer(t) ? t.lectureRate : t.monthlySalary)}</b>
           </div>
         </div>
         <div class="badge badge-teal" style="font-size:13px;padding:6px 12px;font-weight:800;">
@@ -4593,26 +4941,43 @@ function openMonthSalaryModal(tid, monthName, year){
       </div>
     </div>
 
+    <div class="field">
+      <label>طريقة حساب راتب هذا الشهر</label>
+      <select id="ms_type" onchange="changeMonthPayType()">
+        <option value="fixed" ${lec?'':'selected'}>راتب شهري ثابت</option>
+        <option value="lectures" ${lec?'selected':''}>بعدد المحاضرات</option>
+      </select>
+    </div>
+    <div class="field-row" id="ms_lecBox" style="${lec?'':'display:none;'}">
+      <div class="field"><label>عدد المحاضرات في شهر ${monthName} *</label><input type="number" min="0" id="ms_count" value="${defCount}" placeholder="مثال: 40" oninput="calcMonthTotal(true)"></div>
+      <div class="field"><label>أجر المحاضرة الواحدة (د.ع) *</label><input type="number" min="0" id="ms_rate" value="${defRate}" oninput="calcMonthTotal(true)"></div>
+    </div>
+
     <div class="field-row">
-      <div class="field">
+      <div class="field" id="ms_dueBox" style="${lec?'display:none;':''}">
         <label>الراتب الأساسي لشهر ${monthName} (د.ع) *</label>
         <input type="number" id="ms_due" value="${defDue}" oninput="calcMonthTotal()">
       </div>
       <div class="field">
         <label>الحافز / المكافأة لهذا الشهر (د.ع)</label>
-        <input type="number" id="ms_incentive" value="${defIncentive}" oninput="calcMonthTotal()" placeholder="0">
+        <input type="number" id="ms_incentive" value="${defIncentive}" oninput="calcMonthTotal(isMonthLectures())" placeholder="0">
       </div>
     </div>
+    <div class="field-row">
+      <div class="field"><label>الخصم</label><select id="ms_cut" onchange="calcMonthTotal(true)"><option value="none">بدون خصم</option><option value="cut" ${mData.discount>0?'selected':''}>خصم من المبلغ</option></select></div>
+      <div class="field" id="ms_cutBox" style="${mData.discount>0?'':'display:none;'}"><label>مبلغ الخصم (د.ع)</label><input type="number" min="0" id="ms_discount" value="${mData.discount||''}" placeholder="0" oninput="calcMonthTotal(true)"></div>
+    </div>
+    <div class="field" id="ms_reasonBox" style="${mData.discount>0?'':'display:none;'}"><label>سبب الخصم</label><input type="text" id="ms_reason" value="${escapeHtml(mData.discountReason)}" placeholder="مثال: غياب يومين"></div>
 
     ${mData.extraBonusTotal > 0 ? `<div class="hint" style="margin:-4px 0 12px;font-weight:700;">⭐ يوجد حافز منفصل لهذا الشهر قدره ${fmtMoney(mData.extraBonusTotal)} محسوب ومدفوع وحده، فلا تكرره هنا.${mData.entryIncentive === mData.extraBonusTotal ? ' <span style="color:var(--red);">المبلغ نفسه مكتوب أيضاً في خانة الحافز؛ إن كان مكرراً فاجعل الخانة صفراً وصحح المبلغ المدفوع ثم احفظ.</span>' : ''}</div>` : ''}
     <!-- بطاقة إجمالي المستحق للشهر -->
     <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(201,162,39,.10);padding:10px 14px;border-radius:12px;margin-bottom:14px;border:1px dashed var(--gold);">
       <div>
-        <div style="font-size:13px;font-weight:800;color:var(--navy);">إجمالي المستحق لهذا الشهر (الراتب + الحافز):</div>
-        <div style="font-size:11.5px;color:var(--text-soft);" id="ms_breakdown">الراتب: ${fmtMoney(defDue)} + الحافز: ${fmtMoney(defIncentive)}</div>
+        <div style="font-size:13px;font-weight:800;color:var(--navy);">صافي المستحق لهذا الشهر:</div>
+        <div style="font-size:11.5px;color:var(--text-soft);" id="ms_breakdown"></div>
       </div>
       <div>
-        <span id="ms_totalDueText" style="font-size:19px;font-weight:900;color:var(--navy);">${fmtMoney(initialTotal)}</span>
+        <span id="ms_totalDueText" data-total="${initialTotal}" style="font-size:19px;font-weight:900;color:var(--navy);">${fmtMoney(initialTotal)}</span>
       </div>
     </div>
 
@@ -4631,8 +4996,8 @@ function openMonthSalaryModal(tid, monthName, year){
     </div>
 
     <div class="field">
-      <label>ملاحظات الصرف / سبب الحافز أو الخصم</label>
-      <input type="text" id="ms_note" value="${escapeHtml(mData.note)}" placeholder="مثال: حافز تميز وإعداد دروس / راتب كامل / تم خصم غياب...">
+      <label>ملاحظات الصرف / سبب الحافز</label>
+      <input type="text" id="ms_note" value="${escapeHtml(mData.note)}" placeholder="مثال: حافز تميز وإعداد دروس / راتب كامل...">
     </div>
   `, `
     <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
@@ -4646,30 +5011,59 @@ function openMonthSalaryModal(tid, monthName, year){
       حفظ وتسجيل الراتب
     </button>
   `, true);
+  calcMonthTotal();
 }
 
-function calcMonthTotal(){
-  const due = Number(document.getElementById('ms_due')?.value) || 0;
-  const inc = Number(document.getElementById('ms_incentive')?.value) || 0;
-  const total = due + inc;
+function isMonthLectures(){ return document.getElementById('ms_type')?.value === 'lectures'; }
+function changeMonthPayType(){
+  const lec = isMonthLectures();
+  document.getElementById('ms_lecBox').style.display = lec ? '' : 'none';
+  document.getElementById('ms_dueBox').style.display = lec ? 'none' : '';
+  calcMonthTotal(true);
+}
+/* قراءة نافذة الشهر: gross قبل الخصم، وdue بعده */
+function readMonthPay(){
+  const n = k => Number(document.getElementById(k)?.value) || 0;
+  const lec = isMonthLectures(), cut = document.getElementById('ms_cut')?.value === 'cut';
+  const count = n('ms_count'), rate = n('ms_rate');
+  const gross = lec ? Math.round(count * rate) : n('ms_due'), discount = cut ? n('ms_discount') : 0, incentive = n('ms_incentive');
+  return {lec, cut, count, rate, gross, discount, incentive, due:gross - discount, total:gross - discount + incentive};
+}
+/* sync: إذا كان المدفوع يساوي الصافي السابق يتبع الصافي الجديد؛ ولا يُمس مبلغ كتبه المستخدم */
+function calcMonthTotal(sync){
+  const p = readMonthPay();
   const txt = document.getElementById('ms_totalDueText');
   const brk = document.getElementById('ms_breakdown');
-  if(txt) txt.textContent = fmtMoney(total);
-  if(brk) brk.textContent = `الراتب: ${fmtMoney(due)} + الحافز: ${fmtMoney(inc)}`;
+  const paid = document.getElementById('ms_paid');
+  document.getElementById('ms_cutBox').style.display = document.getElementById('ms_reasonBox').style.display = p.cut ? '' : 'none';
+  if(txt){
+    if(sync && paid && Number(paid.value||0) === Number(txt.dataset.total)) paid.value = Math.max(0, p.total);
+    txt.dataset.total = p.total;
+    txt.textContent = fmtMoney(p.total);
+    txt.style.color = p.due < 0 ? 'var(--red)' : '';
+  }
+  if(brk) brk.innerHTML = (p.lec ? `أجور المحاضرات: ${p.count} × ${fmtMoney(p.rate)} = ${fmtMoney(p.gross)}` : `الراتب: ${fmtMoney(p.gross)}`)
+    + ` + الحافز: ${fmtMoney(p.incentive)}` + (p.discount ? ` <span style="color:var(--red);font-weight:800;">− الخصم: ${fmtMoney(p.discount)}</span>` : '');
 }
 
 function payMonthInFull(){
-  const due = Number(document.getElementById('ms_due')?.value) || 0;
-  const inc = Number(document.getElementById('ms_incentive')?.value) || 0;
   const paidInput = document.getElementById('ms_paid');
-  if(paidInput) paidInput.value = due + inc;
+  if(paidInput) paidInput.value = Math.max(0, readMonthPay().total);
 }
 
+/* لا تُضاف حقول المحاضرات والخصم إلا عند استعمالها، فتبقى القيود العادية بشكلها السابق */
+function setEntryPayDetails(e, lectures, discount, reason){
+  if(lectures) e.lectures = lectures; else delete e.lectures;
+  if(discount > 0){ e.discount = discount; if(reason) e.discountReason = reason; else delete e.discountReason; }
+  else { delete e.discount; delete e.discountReason; }
+}
 function commitSaveMonthSalary(tid, monthName, year){
   const t = state.teachers.find(x => x.id === tid);
   if(!t) return;
-  const due = Number(document.getElementById('ms_due').value) || 0;
-  const incentive = Number(document.getElementById('ms_incentive').value) || 0;
+  const p = readMonthPay(), due = p.due, incentive = p.incentive;
+  if(p.lec && !(p.count > 0 && p.rate > 0)){ toast('أدخل عدد المحاضرات وأجر المحاضرة'); return; }
+  if(p.cut && !(p.discount > 0)){ toast('اكتب مبلغ الخصم أو اختر «بدون خصم»'); return; }
+  if(due < 0){ toast('الخصم أكبر من الراتب'); return; }
   const paid = Number(document.getElementById('ms_paid').value) || 0;
   if(!okIfOverpaid(paid, due + incentive, due + incentive)) return;
   const date = document.getElementById('ms_date').value || todayStr();
@@ -4677,25 +5071,10 @@ function commitSaveMonthSalary(tid, monthName, year){
 
   t.entries = t.entries || [];
   let e = t.entries.find(x => x.month === monthName && (String(x.year) === String(year) || !x.year));
-  if(e){
-    e.due = due;
-    e.incentive = incentive;
-    e.paidAmount = paid;
-    e.paidDate = date;
-    e.year = String(year);
-    e.note = note;
-  } else {
-    t.entries.push({
-      id: uid(),
-      month: monthName,
-      year: String(year),
-      due: due,
-      incentive: incentive,
-      paidAmount: paid,
-      paidDate: date,
-      note: note
-    });
-  }
+  if(!e){ e = {id:uid(), month:monthName}; t.entries.push(e); }
+  Object.assign(e, {due, incentive, paidAmount:paid, paidDate:date, year:String(year), note});
+  setEntryPayDetails(e, p.lec ? {count:p.count, rate:p.rate} : null, p.discount, document.getElementById('ms_reason').value.trim());
+  if(p.lec && isLecturer(t) && !(t.lectureRate > 0)) t.lectureRate = p.rate;
 
   saveState();
   closeModal();
@@ -4719,7 +5098,7 @@ function deleteMonthEntry(tid, monthName, year){
 ============================================================ */
 
 function disburseAllMonthModal(){
-  const months = getAcademicMonthsList();
+  const months = getAcademicMonthsList(true);
   openModal('صرف وتسديد راتب شهر لجميع الكادر', `
     <div class="panel" style="background:rgba(201,162,39,.08);border:1px dashed var(--gold);margin-bottom:14px;">
       <div style="font-size:13px;color:var(--navy);font-weight:700;">
@@ -4765,11 +5144,12 @@ function commitDisburseAllMonth(){
   const status = document.getElementById('bulk_status').value;
   const note = document.getElementById('bulk_note').value.trim();
 
-  let count = 0;
+  let count = 0, skipped = 0;
   state.teachers.forEach(t => {
     t.entries = t.entries || [];
     let e = t.entries.find(x => x.month === monthName && (String(x.year) === String(year) || !x.year));
-    const salary = Number(t.monthlySalary || 0);
+    if(isLecturer(t) || (e && e.lectures)){ skipped++; return; } // أجورهم من «محاضرات الشهر»
+    const salary = Math.max(0, Number(t.monthlySalary || 0) - Number((e && e.discount) || 0)); // الخصم المسجل يبقى
     const paid = status === 'paid' ? salary : 0;
     const paidDate = status === 'paid' ? date : '';
 
@@ -4798,7 +5178,7 @@ function commitDisburseAllMonth(){
 
   saveState();
   closeModal();
-  toast(`تم تسجيل رواتب شهر ${monthName} لـ ${count} ${terms().educator}`);
+  toast(`تم تسجيل رواتب شهر ${monthName} لـ ${count} ${terms().educator}${skipped ? `. المحاضرون (${skipped}) من زر «محاضرات الشهر»` : ''}`);
   render();
 }
 
@@ -4827,7 +5207,7 @@ function printSalaryReceipt(tid, monthName, year, archive){
   <div class="print-sheet">
     ${printReportHeader(`وصل استلام راتب — شهر ${monthName}`, {no:receiptNo, date:mData.paidDate || todayStr(), year:archive && archive.year})}
     <div class="print-body">
-      <div class="print-title">وصل استلام مستحقات وراتب شهري</div>
+      <div class="print-title">${mData.lectures ? 'وصل استلام أجور محاضرات' : 'وصل استلام مستحقات وراتب شهري'}</div>
       
       <div class="print-meta">
         <div>اسم ${terms().educatorDef}: <b>${t.name}</b></div>
@@ -4845,8 +5225,8 @@ function printSalaryReceipt(tid, monthName, year, archive){
         </thead>
         <tbody>
           <tr>
-            <td>الراتب الأساسي لشهر ${monthName}</td>
-            <td style="text-align:center;font-weight:800;">${fmtMoney(mData.baseDue)}</td>
+            <td>${mData.lectures ? `أجور محاضرات شهر ${monthName}<div style="font-size:12px;margin-top:3px;">${lecturesText(mData.lectures)}</div>` : `الراتب الأساسي لشهر ${monthName}`}</td>
+            <td style="text-align:center;font-weight:800;">${fmtMoney(mData.gross)}</td>
           </tr>
           ${mData.hasIncentive ? `
           <tr style="background:rgba(201,162,39,.08);">
@@ -4855,6 +5235,11 @@ function printSalaryReceipt(tid, monthName, year, archive){
               ${mData.note ? `<div style="font-size:12px;color:#555;margin-top:3px;">السبب: ${mData.note}</div>` : ''}
             </td>
             <td style="text-align:center;font-weight:800;color:#C9A227;">+ ${fmtMoney(mData.incentive)}</td>
+          </tr>` : ''}
+          ${mData.discount > 0 ? `
+          <tr>
+            <td><b>الخصم</b>${mData.discountReason ? `<div style="font-size:12px;margin-top:3px;">السبب: ${escapeHtml(mData.discountReason)}</div>` : ''}</td>
+            <td style="text-align:center;font-weight:800;color:#b91c1c;">− ${fmtMoney(mData.discount)}</td>
           </tr>` : ''}
           <tr style="font-weight:900;background:rgba(15,42,67,.06);font-size:14px;">
             <td>إجمالي المستحق لهذا الشهر</td>
@@ -4909,23 +5294,23 @@ function printMonthlyPayroll(){
   let grandBasic = 0, grandPaid = 0, grandRem = 0, grandBonus = 0;
   teachersList.forEach(t => {
     grandBasic += Number(t.monthlySalary || 0);
-    const tt = teacherTotals(t);
+    const tt = shownTotals(t, months);
     grandPaid += tt.paid;
     grandRem += tt.remaining;
-    grandBonus += teacherBonusTotal(t);
+    grandBonus += tt.bonus;
   });
 
   const monthHeaders = months.map(m => `<th>${m.name}</th>`).join('');
 
   const rows = teachersList.map((t, i) => {
-    const tt = teacherTotals(t);
-    const bonus = teacherBonusTotal(t);
+    const tt = shownTotals(t, months);
+    const bonus = tt.bonus;
     const monthCols = months.map(m => {
       const data = getTeacherMonthData(t, m.name, m.year);
       if(data.isPaid){
-        return `<td style="font-size:11px;color:green;">${fmtMoney(data.paid)} ${data.hasIncentive?`(+${fmtMoney(data.incentive)})`:''}</td>`;
+        return `<td style="font-size:11px;color:green;">${fmtMoney(data.paid)} ${data.hasIncentive?`(+${fmtMoney(data.incentive)})`:''}${payDetailHtml(data)}</td>`;
       } else if(data.isPartial){
-        return `<td style="font-size:11px;color:#d97706;">${fmtMoney(data.paid)} (بق:${fmtMoney(data.remaining)})</td>`;
+        return `<td style="font-size:11px;color:#d97706;">${fmtMoney(data.paid)} (بق:${fmtMoney(data.remaining)})${payDetailHtml(data)}</td>`;
       } else if(data.isRecorded && data.totalDue > 0){
         return `<td style="font-size:11px;color:red;">مستحق:${fmtMoney(data.totalDue)}</td>`;
       } else {
@@ -4936,8 +5321,8 @@ function printMonthlyPayroll(){
     return `
       <tr>
         <td>${i+1}</td>
-        <td style="font-weight:700;">${t.name}</td>
-        <td>${fmtMoney(t.monthlySalary)}</td>
+        <td data-nm="1"  style="font-weight:700;">${t.name}</td>
+        <td>${payRateLabel(t)}</td>
         ${monthCols}
         <td style="font-weight:700;">${fmtMoney(bonus)}</td>
         <td style="font-weight:700;color:green;">${fmtMoney(tt.paid)}</td>
@@ -4951,7 +5336,7 @@ function printMonthlyPayroll(){
   <div class="print-sheet">
     ${printReportHeader(`مسير رواتب الكادر التعليمي — العام الدراسي ${state.settings.academicYear || currentAcademicYear()}`)}
     <div class="print-body">
-      <div class="print-title">جدول مسير رواتب الكادر لجميع أشهر السنة</div>
+      <div class="print-title">${months.length >= 10 ? 'جدول مسير رواتب الكادر لجميع أشهر السنة' : months.length === 1 ? `مسير رواتب الكادر لشهر ${months[0].name} ${months[0].year}` : `مسير رواتب الكادر من ${months[0].name} إلى ${months[months.length-1].name}`}</div>
       <div class="print-meta">
         <div>عدد ${terms().educatorsDef}: <b>${teachersList.length}</b></div>
         <div>العام الدراسي: <b>${state.settings.academicYear || currentAcademicYear()}</b></div>
@@ -4998,16 +5383,150 @@ function printTeachersList(){
 }
 
 function teacherFormFields(t){
-  t=t||{};
+  t = t || (state.settings.defaultPayType === 'lectures' ? {payType:'lectures'} : {});
+  const lec = isLecturer(t);
   return `
     <div class="field"><label>اسم ${terms().educatorDef} *</label><input type="text" id="t_name" value="${escapeHtml(t.name||'')}"></div>
     <div class="field-row">
       <div class="field"><label>رقم الهاتف</label><input type="tel" id="t_phone" value="${escapeHtml(t.phone||'')}"></div>
-      <div class="field"><label>الراتب الشهري الأساسي (د.ع) *</label><input type="number" id="t_salary" value="${t.monthlySalary||0}"></div>
+      <div class="field"><label>طريقة دفع الراتب</label><select id="t_payType" onchange="toggleTeacherPayFields()"><option value="fixed" ${lec?'':'selected'}>راتب شهري ثابت</option><option value="lectures" ${lec?'selected':''}>بعدد المحاضرات</option></select></div>
     </div>
+    <div class="field" id="t_salaryBox" style="${lec?'display:none;':''}"><label>الراتب الشهري الأساسي (د.ع) *</label><input type="number" id="t_salary" value="${(lec ? t.fixedSalary : t.monthlySalary)||0}"></div>
+    <div class="field" id="t_rateBox" style="${lec?'':'display:none;'}"><label>أجر المحاضرة الواحدة (د.ع) *</label><input type="number" min="0" id="t_rate" value="${t.lectureRate||''}"><div class="hint">في نهاية الشهر تكتب عدد محاضراته، ويُحسب راتبه تلقائياً.</div></div>
   `;
 }
 
+function toggleTeacherPayFields(){
+  const lec = document.getElementById('t_payType').value === 'lectures';
+  document.getElementById('t_salaryBox').style.display = lec ? 'none' : '';
+  document.getElementById('t_rateBox').style.display = lec ? '' : 'none';
+}
+function readTeacherPay(){
+  const type = document.getElementById('t_payType').value;
+  const value = Number(document.getElementById(type === 'lectures' ? 't_rate' : 't_salary').value) || 0;
+  if(type === 'lectures' && !(value > 0)){ toast('أدخل أجر المحاضرة'); return null; }
+  return {type, value};
+}
+/* ---------- اختيار طريقة الدفع للكادر كله ---------- */
+function payMethodModal(){
+  const lecDefault = state.settings.defaultPayType === 'lectures';
+  openModal('طريقة دفع الرواتب', `
+    <div class="field"><label>الطريقة المعتمدة عند إضافة ${terms().educator} جديد</label>
+      <select id="pm_default"><option value="fixed" ${lecDefault?'':'selected'}>راتب شهري ثابت</option><option value="lectures" ${lecDefault?'selected':''}>بعدد المحاضرات</option></select></div>
+    <div class="panel" style="margin-bottom:12px;padding:12px;">
+      <div class="field-row" style="align-items:flex-end;">
+        <div class="field" style="margin:0;"><label>تطبيق على الجميع</label><select id="pm_all"><option value="lectures">بعدد المحاضرات</option><option value="fixed">راتب شهري ثابت</option></select></div>
+        <div class="field" style="margin:0;"><label>أجر المحاضرة (اختياري)</label><input type="number" min="0" id="pm_allRate" placeholder="يُكتب لمن لا أجر له"></div>
+        <button type="button" class="btn btn-outline" onclick="applyPayMethodAll()">تطبيق</button>
+      </div>
+    </div>
+    <div class="table-wrap" style="max-height:46vh;overflow:auto;"><table><thead><tr><th>الاسم</th><th>الطريقة</th><th>الراتب الشهري / أجر المحاضرة</th></tr></thead><tbody>
+    ${state.teachers.map(t => `<tr data-pm="${t.id}"><td><b>${escapeHtml(t.name)}</b></td>
+      <td><select class="pm-type" onchange="payMethodRow(this)"><option value="fixed" ${isLecturer(t)?'':'selected'}>شهري ثابت</option><option value="lectures" ${isLecturer(t)?'selected':''}>محاضرات</option></select></td>
+      <td><input type="number" min="0" class="pm-val" style="max-width:150px;" data-fixed="${(isLecturer(t) ? t.fixedSalary : t.monthlySalary)||0}" data-lectures="${t.lectureRate||''}" value="${isLecturer(t) ? t.lectureRate||'' : t.monthlySalary||0}"></td></tr>`).join('') || `<tr><td colspan="3" class="empty-row">لا يوجد كادر مسجل</td></tr>`}
+    </tbody></table></div>
+    <div class="hint">يسري التغيير على الأشهر التي لم تُسجل بعد. الرواتب المسجلة سابقاً لا تتغير.</div>
+  `, `<button class="btn btn-outline" onclick="closeModal()">إلغاء</button><button class="btn btn-gold" onclick="commitPayMethod()">حفظ</button>`, true);
+}
+function payMethodRow(sel){
+  const inp = sel.closest('tr').querySelector('.pm-val'), was = sel.value === 'lectures' ? 'fixed' : 'lectures';
+  inp.dataset[was] = inp.value;
+  inp.value = inp.dataset[sel.value];
+}
+function applyPayMethodAll(){
+  const type = document.getElementById('pm_all').value, rate = Number(document.getElementById('pm_allRate').value) || 0;
+  document.querySelectorAll('[data-pm]').forEach(tr => {
+    const sel = tr.querySelector('.pm-type'), inp = tr.querySelector('.pm-val');
+    if(sel.value !== type){ sel.value = type; payMethodRow(sel); }
+    if(type === 'lectures' && rate > 0 && !(Number(inp.value) > 0)) inp.value = rate;
+  });
+  document.getElementById('pm_default').value = type;
+}
+function commitPayMethod(){
+  const rows = [...document.querySelectorAll('[data-pm]')].map(tr => ({t:state.teachers.find(x => x.id === tr.dataset.pm), type:tr.querySelector('.pm-type').value, value:Number(tr.querySelector('.pm-val').value) || 0}));
+  const bad = rows.find(r => r.t && r.type === 'lectures' && !(r.value > 0));
+  if(bad){ toast(`أدخل أجر المحاضرة: ${bad.t.name}`); return; }
+  rows.forEach(r => { if(r.t) setTeacherPay(r.t, r.type, r.value); });
+  if(document.getElementById('pm_default').value === 'lectures') state.settings.defaultPayType = 'lectures'; else delete state.settings.defaultPayType;
+  saveState(); closeModal(); toast('تم حفظ طريقة دفع الرواتب'); render();
+}
+/* ---------- محاضرات الشهر لكل المحاضرين ---------- */
+function lecturersOf(monthName, year){
+  return state.teachers.map(t => ({t, d:getTeacherMonthData(t, monthName, year)})).filter(x => x.d.isRecorded ? x.d.lectures : isLecturer(x.t));
+}
+function lecturesMonthModal(sel){
+  const months = getAcademicMonthsList(true), now = new Date();
+  const cur = months.find(m => m.name === ARABIC_MONTHS[now.getMonth()] && String(m.year) === String(now.getFullYear())) || months[0];
+  const key = sel || `${cur.name}|${cur.year}`, [monthName, year] = key.split('|');
+  const rows = lecturersOf(monthName, year);
+  openModal('محاضرات الشهر', `
+    <div class="field-row">
+      <div class="field"><label>الشهر</label><select id="lm_month" onchange="lecturesMonthModal(this.value)">${months.map(m=>`<option value="${m.name}|${m.year}" ${`${m.name}|${m.year}`===key?'selected':''}>${m.name} ${m.year}</option>`).join('')}</select></div>
+      <div class="field"><label>تاريخ الصرف</label><input type="date" id="lm_date" value="${todayStr()}"></div>
+      <div class="field"><label>طريقة الحفظ</label><select id="lm_status"><option value="paid">دفع الصافي كاملاً</option><option value="due">تسجيل المستحق فقط دون دفع</option></select></div>
+    </div>
+    <div class="table-wrap" style="max-height:50vh;overflow:auto;"><table><thead><tr><th>الاسم</th><th>عدد المحاضرات</th><th>أجر المحاضرة</th><th>الخصم</th><th>الصافي</th></tr></thead><tbody>
+    ${rows.map(({t,d}) => { const l = d.lectures || {count:'', rate:t.lectureRate||''}, done = d.isPaid;
+      return `<tr data-lm="${t.id}" data-done="${done?1:''}" data-inc="${d.entryIncentive||0}"><td><b>${escapeHtml(t.name)}</b>${done?'<div class="badge badge-green" style="font-size:10.5px;">✓ مسدد</div>':d.isPartial?`<div class="badge badge-gold" style="font-size:10.5px;">دُفع ${fmtMoney(d.entryPaid)}</div>`:''}</td>
+      ${[['count',l.count,'80'],['rate',l.rate,'105'],['cut',d.discount||'','105']].map(([k,v,w])=>`<td><input type="number" min="0" class="lm-${k}" style="width:${w}px;" value="${v}" ${done?'disabled':''} oninput="calcLecturesMonth()"></td>`).join('')}
+      <td class="money lm-net">—</td></tr>`; }).join('') || `<tr><td colspan="5" class="empty-row">لا يوجد محاضرون. اختر «بعدد المحاضرات» من زر «طريقة دفع الرواتب»</td></tr>`}
+    </tbody></table></div>
+    <div class="print-summary" id="lm_sum" style="margin-top:12px;"></div>
+    <div class="hint">يُحفظ من كتبت عدد محاضراته فقط. المسدد بالكامل لا يتغير من هنا، ويمكن تعديله بالضغط على خلية الشهر في الجدول. الصافي يشمل حافز الشهر إن وُجد.</div>
+  `, `<button class="btn btn-outline" onclick="closeModal()">إلغاء</button><button class="btn btn-outline" onclick="printLecturesSheet()">${PRINT_ICON} طباعة الكشف</button><button class="btn btn-gold" onclick="commitLecturesMonth()">حفظ</button>`, true);
+  calcLecturesMonth();
+}
+function readLectureRows(){
+  return [...document.querySelectorAll('[data-lm]')].map(tr => {
+    const n = k => Number(tr.querySelector('.lm-'+k).value) || 0;
+    const count = n('count'), rate = n('rate'), cut = n('cut'), gross = Math.round(count * rate), inc = Number(tr.dataset.inc) || 0;
+    return {tr, id:tr.dataset.lm, done:!!tr.dataset.done, count, rate, cut, gross, inc, net:gross - cut + inc};
+  });
+}
+function calcLecturesMonth(){
+  const rows = readLectureRows();
+  rows.forEach(r => { const c = r.tr.querySelector('.lm-net'); c.textContent = r.count ? fmtMoney(r.net) : '—'; c.style.color = r.gross < r.cut ? 'var(--red)' : ''; });
+  const on = rows.filter(r => r.count > 0), sum = k => on.reduce((a,r) => a + r[k], 0);
+  document.getElementById('lm_sum').innerHTML = [['عدد المحاضرات', sum('count')], ['مجموع الأجور', fmtMoney(sum('gross'))], ['الخصومات', fmtMoney(sum('cut'))], ['الصافي', fmtMoney(sum('net'))]].map(([k,v]) => `<div class="box">${k}<b>${v}</b></div>`).join('');
+}
+function commitLecturesMonth(){
+  const [monthName, year] = document.getElementById('lm_month').value.split('|');
+  const rows = readLectureRows().filter(r => !r.done && r.count > 0);
+  if(!rows.length){ toast('اكتب عدد المحاضرات أولاً'); return; }
+  const nameOf = r => state.teachers.find(t => t.id === r.id).name;
+  const noRate = rows.find(r => !(r.rate > 0)), over = rows.find(r => r.cut > r.gross || r.cut < 0);
+  if(noRate){ toast(`أدخل أجر المحاضرة: ${nameOf(noRate)}`); return; }
+  if(over){ toast(`الخصم أكبر من الأجر: ${nameOf(over)}`); return; }
+  const pay = document.getElementById('lm_status').value === 'paid', date = document.getElementById('lm_date').value || todayStr();
+  rows.forEach(r => {
+    const t = state.teachers.find(x => x.id === r.id);
+    t.entries = t.entries || [];
+    let e = t.entries.find(x => x.month === monthName && (String(x.year) === String(year) || !x.year));
+    if(!e){ e = {id:uid(), month:monthName, year:String(year), due:0, incentive:0, paidAmount:0, paidDate:'', note:''}; t.entries.push(e); }
+    e.due = r.gross - r.cut;
+    setEntryPayDetails(e, {count:r.count, rate:r.rate}, r.cut, e.discountReason || '');
+    if(pay){ e.paidAmount = Math.max(Number(e.paidAmount)||0, r.net); e.paidDate = date; }
+    if(isLecturer(t) && !(t.lectureRate > 0)) t.lectureRate = r.rate;
+  });
+  saveState(); closeModal(); toast(`تم حفظ محاضرات شهر ${monthName} لـ ${rows.length} ${terms().educator}`); render();
+}
+function printLecturesSheet(){
+  const [monthName, year] = document.getElementById('lm_month').value.split('|');
+  const rows = lecturersOf(monthName, year).filter(x => x.d.isRecorded), sum = f => rows.reduce((a,x) => a + Number(f(x.d)||0), 0);
+  if(!rows.length){ toast('احفظ محاضرات هذا الشهر أولاً ثم اطبع الكشف'); return; }
+  const box = (k, v) => `<div class="box">${k}<b>${v}</b></div>`;
+  doPrint(`
+  <div class="print-sheet">
+    ${printReportHeader(`كشف محاضرات شهر ${monthName}`)}
+    <div class="print-body">
+    <div class="print-title">أجور المحاضرات — شهر ${monthName} ${year}</div>
+    <table class="print-table"><thead><tr><th>#</th><th>الاسم</th><th>المحاضرات</th><th>أجر المحاضرة</th><th>المبلغ</th><th>الحافز</th><th>الخصم</th><th>الصافي</th><th>المدفوع</th><th>التوقيع</th></tr></thead>
+    <tbody>${rows.map(({t,d},i) => `<tr><td>${i+1}</td><td>${escapeHtml(t.name)}</td><td>${d.lectures.count}</td><td>${fmtMoney(d.lectures.rate)}</td><td>${fmtMoney(d.gross)}</td><td>${fmtMoney(d.incentive)}</td><td>${fmtMoney(d.discount)}</td><td><b>${fmtMoney(d.totalDue)}</b></td><td>${fmtMoney(d.paid)}</td><td style="width:80px;"></td></tr>`).join('')}</tbody></table>
+    <div class="print-summary">${box('عدد المحاضرات', sum(d=>d.lectures.count))}${box('الخصومات', fmtMoney(sum(d=>d.discount)))}${box('الصافي', fmtMoney(sum(d=>d.totalDue)))}${box('المدفوع', fmtMoney(sum(d=>d.paid)))}${box('المتبقي', fmtMoney(sum(d=>d.remaining)))}</div>
+    </div>
+    ${printReportFooter('المحاسب<br>___________')}
+  </div>`);
+}
 function addTeacherModal(){
   openModal(`إضافة ${terms().educatorDef} جديد`, teacherFormFields(), `
     <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
@@ -5017,9 +5536,12 @@ function addTeacherModal(){
 
 function commitAddTeacher(){
   const name = document.getElementById('t_name').value.trim();
-  const salary = Number(document.getElementById('t_salary').value)||0;
   if(!name){ toast('أدخل الاسم'); return; }
-  state.teachers.push({id:uid(), name, phone:document.getElementById('t_phone').value.trim(), monthlySalary:salary, entries:[], bonuses:[]});
+  const pay = readTeacherPay();
+  if(!pay) return;
+  const t = {id:uid(), name, phone:document.getElementById('t_phone').value.trim(), monthlySalary:0, entries:[], bonuses:[]};
+  setTeacherPay(t, pay.type, pay.value);
+  state.teachers.push(t);
   saveState(); closeModal(); toast('تمت الإضافة بنجاح'); render();
 }
 
@@ -5035,9 +5557,11 @@ function commitEditTeacher(id){
   const t = state.teachers.find(x=>x.id===id);
   const name = document.getElementById('t_name').value.trim();
   if(!name){ toast('أدخل الاسم'); return; }
+  const pay = readTeacherPay();
+  if(!pay) return;
   t.name = name;
   t.phone = document.getElementById('t_phone').value.trim();
-  t.monthlySalary = Number(document.getElementById('t_salary').value)||0;
+  setTeacherPay(t, pay.type, pay.value);
   saveState(); closeModal(); toast('تم تعديل البيانات'); render();
 }
 
@@ -5074,7 +5598,7 @@ function leftTeachersHtml(){
 function viewTeacherEntries(id){
   const t = state.teachers.find(x=>x.id===id);
   const tt = teacherTotals(t);
-  const months = getAcademicMonthsList();
+  const months = teacherRecordMonths(t);
 
   openModal(`سجل الرواتب التفصيلي — ${t.name}`, `
     <div class="print-summary" style="margin-bottom:14px;">
@@ -5108,12 +5632,12 @@ function viewTeacherEntries(id){
         return `
           <tr>
             <td><b>${m.name} ${m.year}</b></td>
-            <td>${fmtMoney(d.baseDue)}</td>
+            <td>${fmtMoney(d.gross)}${payDetailHtml(d)}</td>
             <td>${d.hasIncentive ? `<span class="badge badge-gold">+${fmtMoney(d.incentive)}</span>` : '0 د.ع'}</td>
             <td style="font-weight:700;">${fmtMoney(d.totalDue)}</td>
             <td style="color:var(--green);font-weight:800;">${fmtMoney(d.paid)}</td>
             <td style="color:${d.remaining>0?'var(--red)':'var(--green)'};font-weight:800;">${fmtMoney(d.remaining)}</td>
-            <td style="font-size:11.5px;">${d.paidDate ? fmtDate(d.paidDate) : '—'} ${d.note ? `<br><small style="color:#666;">${d.note}</small>` : ''}</td>
+            <td style="font-size:11.5px;">${d.paidDate ? fmtDate(d.paidDate) : '—'} ${d.discountReason ? `<br><small style="color:var(--red);">سبب الخصم: ${escapeHtml(d.discountReason)}</small>` : ''} ${d.note ? `<br><small style="color:#666;">${d.note}</small>` : ''}</td>
             <td>
               <div class="actions-cell">
                 <button class="btn btn-sm btn-outline" style="font-size:11px;padding:3px 7px;" onclick="openMonthSalaryModal('${t.id}', '${m.name}', '${m.year}')">تعديل / صرف</button>
@@ -5173,6 +5697,13 @@ function deleteBonus(tid,bid){
 function addSalaryEntryModal(tid){
   const t = state.teachers.find(x=>x.id===tid);
   const now = new Date();
+  if(isLecturer(t)){
+    openModal('إضافة شهر محاضرات', `<div class="field-row">
+      <div class="field"><label>الشهر</label><select id="e_month">${ARABIC_MONTHS.map((m,i)=>`<option ${i===now.getMonth()?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="field"><label>السنة</label><input type="number" id="e_year" value="${now.getFullYear()}"></div></div>`,
+      `<button class="btn btn-outline" onclick="closeModal()">إلغاء</button><button class="btn btn-gold" onclick="openMonthSalaryModal('${tid}', document.getElementById('e_month').value, document.getElementById('e_year').value)">متابعة</button>`);
+    return;
+  }
   openModal('إضافة شهر راتب', `
     <div class="field-row">
       <div class="field"><label>الشهر</label><select id="e_month">${ARABIC_MONTHS.map(m=>`<option ${m===ARABIC_MONTHS[now.getMonth()]?'selected':''}>${m}</option>`).join('')}</select></div>
@@ -5220,13 +5751,13 @@ function deleteSalaryEntry(tid,eid){
 function printTeacherReport(id){
   const t = state.teachers.find(x=>x.id===id);
   const tt = teacherTotals(t);
-  const months = getAcademicMonthsList();
+  const months = teacherRecordMonths(t);
 
   const entriesRows = months.map(m => {
     const d = getTeacherMonthData(t, m.name, m.year);
     return `<tr>
       <td>${m.name} ${m.year}</td>
-      <td>${fmtMoney(d.baseDue)}</td>
+      <td>${fmtMoney(d.gross)}${payDetailHtml(d)}</td>
       <td>${d.hasIncentive ? fmtMoney(d.incentive) : '0 د.ع'}</td>
       <td>${fmtMoney(d.totalDue)}</td>
       <td style="color:green;">${fmtMoney(d.paid)}</td>
@@ -5243,7 +5774,7 @@ function printTeacherReport(id){
     <div class="print-meta">
       <div>اسم ${terms().educatorDef}: <b>${t.name}</b></div>
       <div>الهاتف: <b>${t.phone||'—'}</b></div>
-      <div>الراتب الأساسي: <b>${fmtMoney(t.monthlySalary)}</b></div>
+      <div>${isLecturer(t) ? 'أجر المحاضرة' : 'الراتب الأساسي'}: <b>${fmtMoney(isLecturer(t) ? t.lectureRate : t.monthlySalary)}</b></div>
       <div>تاريخ التقرير: <b>${fmtDate(todayStr())}</b></div>
     </div>
     
@@ -5606,8 +6137,7 @@ function printBusReceipt(rec, archive){
     ${printReportHeader('وصل صرف', {no:rec.receiptNo, date:rec.date, year:archive && archive.year})}
     <div class="print-body">
     <div class="print-title">وصل تسديد أجرة باص</div>
-    <div class="print-meta"><div>صاحب الباص: <b>${escapeHtml(b.owner)}</b></div><div>نوع الباص: <b>${escapeHtml(b.type||'—')}</b></div><div>رقم المركبة: <b>${escapeHtml(b.plate||'—')}</b></div></div>
-    <div class="print-meta"><div>وذلك عن: <b>${escapeHtml(b.periodLabel)}</b></div><div>الأجرة ${b.wageType==='weekly'?'الأسبوعية':'الشهرية'}: <b>${fmtMoney(b.wage)}</b></div><div>عدد ${terms().learnersDef}: <b>${b.students}</b></div></div>
+    <div class="print-meta"><div>صاحب الباص: <b>${escapeHtml(b.owner)}</b></div><div>نوع الباص: <b>${escapeHtml(b.type||'—')}</b></div><div>رقم المركبة: <b>${escapeHtml(b.plate||'—')}</b></div><div>وذلك عن: <b>${escapeHtml(b.periodLabel)}</b></div><div>الأجرة ${b.wageType==='weekly'?'الأسبوعية':'الشهرية'}: <b>${fmtMoney(b.wage)}</b></div><div>عدد ${terms().learnersDef}: <b>${b.students}</b></div></div>
     <table class="print-table" style="margin-top:14px;">
       <thead><tr><th>البيان</th><th>المبلغ</th></tr></thead>
       <tbody>
@@ -6514,7 +7044,8 @@ function viewSettings(){
     <div class="field"><label>تاريخ بداية العام الدراسي والحسابات</label><input type="date" id="st_academicStartDate" value="${s.academicStartDate||todayStr()}"><div class="hint">من هذا التاريخ يبدأ احتساب العام الدراسي والواردات والحسابات الجديدة.</div></div>
     <div class="field"><label>مظهر التطبيق</label>
       <select id="st_theme" onchange="state.settings.theme=this.value;saveState();applyTheme();">
-        <option value="day" ${(s.theme||'day')==='day'?'selected':''}>الوضع النهاري</option>
+        <option value="sage" ${s.theme!=='day'&&s.theme!=='night'?'selected':''}>زيتوني هادئ (الافتراضي)</option>
+        <option value="day" ${s.theme==='day'?'selected':''}>الوضع النهاري الكلاسيكي</option>
         <option value="night" ${s.theme==='night'?'selected':''}>الوضع الليلي الملكي</option>
       </select>
       <div class="hint">الوضع الليلي يستخدم تدرجاً كحلياً وكتابات ذهبية مثل الصور المرفقة.</div>
@@ -6558,12 +7089,12 @@ function viewSettings(){
     </div>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <button class="btn btn-gold btn-sm" onclick="openActivationModal()" style="font-weight:800;padding:8px 16px;">🔑 فتح نافذة التفعيل والترخيص</button>
+      <button class="btn btn-gold btn-sm" onclick="openActivationModal()" style="font-weight:800;padding:8px 16px;">${isAppActivated() ? '✅ تفاصيل التفعيل ومدته' : '🔑 فتح نافذة التفعيل والترخيص'}</button>
       <button class="btn btn-outline btn-sm" onclick="finOnline.open()" style="font-weight:800;padding:8px 16px;">🌐 ${finOnline.buttonLabel()}</button>
-      <button class="btn btn-whatsapp btn-sm" onclick="requestActivationViaWhatsApp()" style="background:#25D366;color:#fff;border:none;font-weight:800;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;border-radius:8px;cursor:pointer;">
+${isAppActivated() ? '' : `<button class="btn btn-whatsapp btn-sm" onclick="requestActivationViaWhatsApp()" style="background:#25D366;color:#fff;border:none;font-weight:800;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;border-radius:8px;cursor:pointer;">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c4.54 0 8.24 3.7 8.24 8.24 0 2.2-.86 4.27-2.42 5.82a8.18 8.18 0 0 1-5.82 2.42c-1.44 0-2.86-.38-4.11-1.11l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.25-4.42c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.4-.13-.57.13-.17.25-.65.81-.8 1-.15.19-.3.21-.55.08-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.25-1.5-1.4-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.57-1.37-.78-1.88-.2-.49-.41-.43-.57-.44h-.49c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.44.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.17-.48-.29z"/></svg>
         <span>طلب رمز التفعيل</span>
-      </button>
+      </button>`}
     </div>
   </div>
 
@@ -6692,6 +7223,7 @@ function closeAcademicYear(){
   state.teachers = state.teachers.map(t=>({
     ...t,
     monthlySalary:0,
+    ...(t.fixedSalary ? {fixedSalary:0} : {}),
     entries:[],
     bonuses:[],
     receiptNos:{}
@@ -6739,7 +7271,7 @@ function saveSettings(){
   state.settings.schoolGender = document.getElementById('st_schoolGender')?.value || state.settings.schoolGender || 'مختلطة';
   state.settings.academicYear = document.getElementById('st_academicYear').value.trim();
   state.settings.academicStartDate = document.getElementById('st_academicStartDate')?.value || state.settings.academicStartDate || todayStr();
-  state.settings.theme = document.getElementById('st_theme')?.value || state.settings.theme || 'day';
+  state.settings.theme = document.getElementById('st_theme')?.value || state.settings.theme || 'sage';
   state.settings.startMonthIndex = Number(document.getElementById('st_startMonth').value);
   state.settings.defaultMonths = Number(document.getElementById('st_defMonths').value)||9;
   const inlinePassEl = document.getElementById('inline_lock_passcode');
@@ -6893,29 +7425,195 @@ function enterApplication(){
 /* ============================================================
    PRINT
 ============================================================ */
+let previewOrientation = 'portrait', printZoom = 1;
 function doPrint(html){
-  pendingPrintHtml = html.replace(/<div class="print-sheet">/g, '<div class="print-sheet">'+printWatermarkHtml());
-  openModal('اختيار اتجاه الطباعة', `
-    <div class="panel" style="box-shadow:none;margin:0;">
-      <div class="section-title" style="margin-top:0;">حجم الورقة: A4</div>
-      <div class="hint" style="margin-bottom:14px;">اختر اتجاه الصفحة قبل فتح نافذة الطباعة.</div>
-      <div class="field-row">
-        <button class="btn btn-gold" style="justify-content:center;padding:18px;" onclick="startPrintWithOrientation('portrait')">
-          <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/></svg>
-          عمودي
-        </button>
-        <button class="btn btn-outline" style="justify-content:center;padding:18px;" onclick="startPrintWithOrientation('landscape')">
-          <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/></svg>
-          أفقي
-        </button>
+  pendingPrintHtml = html.replace(/(\d) د\.ع/g, '$1\u00a0د.ع').replace(/<div class="print-sheet">/g, '<div class="print-sheet">'+printWatermarkHtml());
+  openModal('المعاينة قبل الطباعة', `
+    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px;">
+      <div class="view-mode-tabs">
+        <button type="button" class="view-mode-btn" data-or="portrait" onclick="setPreviewOrientation('portrait')">▯ عمودي</button>
+        <button type="button" class="view-mode-btn" data-or="landscape" onclick="setPreviewOrientation('landscape')">▭ أفقي</button>
       </div>
+      <span class="hint" style="margin:0;">حجم الورقة: A4</span>
     </div>
-  `, `<button class="btn btn-outline" onclick="closeModal()">إلغاء</button>`, true);
+    <div id="pvBox" style="height:54vh;overflow:auto;background:#8a94a3;border-radius:12px;padding:10px;"><div id="pvWrap" style="margin:0 auto;overflow:hidden;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.3);"><iframe id="pvFrame" title="معاينة" style="border:0;display:block;transform-origin:0 0;background:#fff;"></iframe></div></div>
+  `, `<button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+      ${previewWaButton(html)}
+      <button class="btn btn-outline" id="pvImgBtn" onclick="savePrintAsImage()">🖼️ حفظ كصورة</button>
+      <button class="btn btn-gold" onclick="startPrintWithOrientation(previewOrientation)">${PRINT_ICON} طباعة</button>`, true);
+  setPreviewOrientation(previewOrientation);
+}
+/* زر الواتساب في المعاينة: رسالة نصية إلى رقم صاحب الوصل، أو صورة الوصل نفسها حيث يدعم الجهاز مشاركة الصور */
+function canShareImages(){
+  try { return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(['x'], {type:'image/png'})], 'x.png', {type:'image/png'})]})); } catch(e) { return false; }
+}
+function previewReceiptNo(html){ return Number((String(html).match(/data-receipt="(\d+)"/) || [])[1]) || 0; }
+function previewWaButton(html){
+  const no = previewReceiptNo(html);
+  return no || canShareImages() ? `<button class="btn" id="pvWaBtn" style="background:#1FA855;color:#fff;" onclick="previewWhatsApp(${no})">${WA_ICON} إرسال بالواتساب</button>` : '';
+}
+function previewWhatsApp(no){
+  const link = no ? receiptWaLink(no) : '', share = canShareImages();
+  if(!link && !share){ toast('لا يوجد رقم هاتف صحيح لصاحب هذا الوصل. أضف الرقم في بياناته أولاً'); return; }
+  if(link && !share){ openWaLink(link); return; }
+  if(!link){ sharePreviewImage(); return; }
+  let box = document.getElementById('pvWaBox');
+  if(box){ box.remove(); return; }
+  box = document.createElement('div');
+  box.id = 'pvWaBox';
+  box.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;';
+  box.innerHTML = `<button type="button" class="btn" style="flex:1;justify-content:center;background:#1FA855;color:#fff;" onclick="openWaLink(receiptWaLink(${no}))">رسالة نصية إلى رقمه مباشرة</button>
+    <button type="button" class="btn btn-outline" id="pvShareBtn" style="flex:1;justify-content:center;" onclick="sharePreviewImage()">صورة الوصل (تختار المحادثة)</button>`;
+  document.querySelector('#modalBox .modal-body').appendChild(box);
+  box.scrollIntoView({block:'nearest'});
+}
+function openWaLink(u){
+  const a = document.createElement('a');
+  a.href = u; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+let sharedFiles = null;
+async function sharePreviewImage(){
+  const btn = document.getElementById('pvShareBtn') || document.getElementById('pvWaBtn');
+  if(!btn || btn.disabled) return;
+  const send = async files => {
+    try { await navigator.share({files, title:files[0].name.replace(/\.png$/, '')}); return true; }
+    catch(e) { return e && e.name === 'AbortError'; } // ألغى المستخدم المشاركة
+  };
+  if(sharedFiles){ const x = sharedFiles; sharedFiles = null; btn.textContent = 'إرسال بالواتساب'; await send(x) || toast('تعذرت المشاركة. استعمل «حفظ كصورة» ثم أرسلها'); return; }
+  const files = [];
+  const ok = await renderPreviewImages(btn, async (blob, name) => { files.push(new File([blob], name, {type:'image/png'})); return 'ok'; });
+  if(!ok || !files.length) return;
+  if(!(await send(files))){ sharedFiles = files; btn.textContent = 'الصورة جاهزة، اضغط للإرسال'; } // بعض الأجهزة تشترط ضغطة جديدة
+}
+function pageWidthPx(orientation){ return orientation === 'landscape' ? 1123 : 794; }
+/* تنسيق إضافي للشاشة والصورة: هامش الورقة، وعلامة مائية لا تعتمد على حجم النافذة */
+function screenSheetCss(){ return '<style>body{padding:26px !important;} .print-watermark{position:absolute !important;}</style>'; }
+function setPreviewOrientation(o){
+  previewOrientation = o; sharedFiles = null;
+  document.querySelectorAll('#modalBox [data-or]').forEach(b => b.classList.toggle('active', b.dataset.or === o));
+  const fr = document.getElementById('pvFrame');
+  if(!fr) return;
+  const w = pageWidthPx(o);
+  fr.style.width = w + 'px';
+  printZoom = 1;
+  fr.onload = () => { if(fitPaper(fr, w)) return; fitPreview(); try { fr.contentDocument.fonts.ready.then(fitPreview); } catch(e) {} };
+  fr.srcdoc = buildPrintDocument(o).replace('</head>', screenSheetCss() + '</head>');
+}
+/* تقرير أعرض من الورقة (كمسير 12 شهراً): يُصغّر بالقدر اللازم فقط حتى لا يُقطع عمود منه */
+function fitPaper(fr, w){
+  const doc = fr.contentDocument, sheet = doc && doc.querySelector('.print-sheet');
+  if(!sheet || printZoom < 1) return false;
+  const need = sheet.getBoundingClientRect().width, avail = w - 54;
+  if(need <= avail + 2) return false;
+  printZoom = Math.max(0.45, Math.floor(avail / need * 98) / 100);
+  fr.srcdoc = buildPrintDocument(previewOrientation).replace('</head>', screenSheetCss() + '</head>');
+  return true;
+}
+function fitPreview(){
+  const fr = document.getElementById('pvFrame'), box = document.getElementById('pvBox'), wrap = document.getElementById('pvWrap');
+  if(!fr || !fr.contentDocument || !fr.contentDocument.body) return;
+  const w = pageWidthPx(previewOrientation), h = fr.contentDocument.body.scrollHeight, k = Math.min(1, (box.clientWidth - 20) / w);
+  fr.style.height = h + 'px';
+  fr.style.transform = `scale(${k})`;
+  wrap.style.width = Math.floor(w * k) + 'px';
+  wrap.style.height = Math.ceil(h * k) + 'px';
+}
+window.addEventListener('resize', fitPreview);
+function blobToDataUrl(b){ return new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); }); }
+/* خط التقرير داخل الصورة. إن تعذر جلبه يُستعمل خط الجهاز */
+let embeddedFontCss = null;
+async function getEmbeddedFontCss(){
+  if(embeddedFontCss) return embeddedFontCss;
+  const css = await (await fetch('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=block')).text();
+  const faces = css.split('/*').filter(x => /^\s*(arabic|latin)\s*\*\//.test(x)).map(x => x.slice(x.indexOf('*/') + 2)), files = {};
+  await Promise.all([...new Set(faces.map(x => (x.match(/url\(([^)]+)\)/) || [])[1]).filter(Boolean))].map(async u => { files[u] = await blobToDataUrl(await (await fetch(u)).blob()); }));
+  return embeddedFontCss = faces.map(x => x.replace(/url\(([^)]+)\)/, (m, u) => `url(${files[u] || u})`)).join('\n');
+}
+function printFileName(doc){
+  const t = (doc.querySelector('.report-name') || {}).textContent || 'تقرير', badge = doc.querySelector('.print-date-badge span');
+  return `${t} ${badge ? badge.textContent : todayStr()}`.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+/* مواضع القطع بين الصور في التقارير الطويلة: بين صفوف الجدول لا وسطها */
+function imageSlices(doc, height){
+  // المحركات القديمة تقيس داخل العنصر المصغّر بمقياسه الأصلي
+  const k = printZoom < 1 && doc.querySelector('.print-sheet').getBoundingClientRect().width > doc.documentElement.clientWidth + 2 ? printZoom : 1;
+  const MAX = 3600, cuts = [...doc.querySelectorAll('.print-table tr, .print-summary, .print-footer')].map(e => Math.floor(e.getBoundingClientRect().top * k + doc.defaultView.scrollY)), out = [];
+  for(let y = 0; y < height; ){
+    let end = Math.min(height, y + MAX);
+    if(end < height) end = cuts.filter(c => c > y + 400 && c <= end).pop() || end;
+    out.push([y, end - y]); y = end;
+  }
+  return out;
+}
+async function savePrintAsImage(){
+  let n = 0;
+  const ok = await renderPreviewImages(document.getElementById('pvImgBtn'), async (blob, name, total) => {
+    const r = await saveImageBlob(blob, name); n++;
+    if(total > 1) await new Promise(done => setTimeout(done, 400));
+    return r;
+  });
+  if(ok) toast(n > 1 ? `تم حفظ ${n} صور` : 'تم حفظ الصورة في التنزيلات');
+}
+/* يحول المعاينة إلى صورة أو أكثر ويسلم كل صورة إلى deliver. يعيد true عند النجاح */
+async function renderPreviewImages(btn, deliver){
+  const fr = document.getElementById('pvFrame');
+  if(!fr || !fr.contentDocument || !btn || btn.disabled) return false;
+  const doc = fr.contentDocument, w = pageWidthPx(previewOrientation), h = Math.ceil(doc.body.scrollHeight), label = btn.innerHTML;
+  const slices = imageSlices(doc, h), name = printFileName(doc);
+  if(slices.length > 12){ toast(`التقرير طويل جداً للصور (${slices.length} صورة). اضغط «طباعة» واختر الحفظ بصيغة PDF`); return false; }
+  btn.disabled = true; btn.innerHTML = 'جارٍ إنشاء الصورة…';
+  try {
+    let fonts = '';
+    try { fonts = await Promise.race([getEmbeddedFontCss(), new Promise((_, no) => setTimeout(no, 8000))]); } catch(e) {}
+    const css = [...doc.querySelectorAll('style')].map(x => x.textContent).join('\n').replace(/(^|[\s,}])(?:html\s*,\s*)?body(?=[\s{,])/g, '$1.sheet-root');
+    const root = document.createElement('div');
+    root.className = 'sheet-root'; root.setAttribute('dir', 'rtl'); root.setAttribute('lang', 'ar');
+    root.style.cssText = `width:${w}px;position:relative;`;
+    root.innerHTML = doc.body.innerHTML;
+    const style = document.createElement('style'); style.textContent = fonts + '\n' + css;
+    root.prepend(style);
+    const xml = new XMLSerializer().serializeToString(root);
+    let done = 0;
+    for(const [y, part] of slices){
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${part}" viewBox="0 ${y} ${w} ${part}"><foreignObject x="0" y="0" width="${w}" height="${h}">${xml}</foreignObject></svg>`;
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      await img.decode();
+      const c = document.createElement('canvas'), g = c.getContext('2d');
+      c.width = w * 2; c.height = part * 2;
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise(ok => c.toBlob(ok, 'image/png'));
+      c.width = c.height = 0;
+      if(!blob) throw new Error('empty image');
+      const r = await deliver(blob, name + (slices.length > 1 ? ` - ${++done}` : '') + '.png', slices.length);
+      if(r === 'cancel') return false;
+    }
+    return true;
+  } catch(e) {
+    console.warn('save image:', e);
+    toast('تعذر إنشاء الصورة على هذا الجهاز. اضغط «طباعة» واختر الحفظ بصيغة PDF');
+    return false;
+  } finally {
+    btn.disabled = false; btn.innerHTML = label;
+  }
+}
+async function saveImageBlob(blob, name){
+  if(window.HisabatNative && typeof window.HisabatNative.saveFile === 'function'){
+    const r = await nativeCall('saveFile', [name, String(await blobToDataUrl(blob)).split(',')[1], 'image/png']);
+    if(r === 'ok' || r === 'cancel') return r;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return 'ok';
 }
 function standalonePrintCss(orientation){
   const page = orientation === 'landscape' ? 'landscape' : 'portrait';
   return `
-  @page{size:A4 ${page};margin:5mm;}
+  @page{size:A4 ${page};margin:7mm;}
   *{box-sizing:border-box;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;color-adjust:exact !important;}
   html,body{margin:0;padding:0;background:#fff;color:#111;font-family:'Cairo',Arial,sans-serif;direction:rtl;}
   body{width:100%;height:auto;overflow:visible;}
@@ -6936,16 +7634,31 @@ function standalonePrintCss(orientation){
   .print-table td{padding:7px 8px;border:1px solid #bfb6a3;text-align:center;color:#111 !important;background:#fff;}.print-table tbody tr:nth-child(even) td{background:#FAF8F3;}.print-table tr{break-inside:avoid;page-break-inside:avoid;}
   .print-summary{display:flex;gap:10px;justify-content:flex-start;margin-top:14px;flex-wrap:wrap;}.print-summary .box{border:1.5px solid #0F2A43;border-radius:10px;padding:9px 15px;text-align:center;min-width:118px;background:linear-gradient(180deg,#fff,#FBF9F1);box-shadow:0 2px 7px rgba(15,42,67,.08);color:#111 !important;}.print-summary .box b{display:block;font-size:15px;color:#0F2A43 !important;margin-top:2px;}
   .print-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;background:linear-gradient(135deg,#071B2E 0%,#0F2A43 35%,#145C68 72%,#C9A227 100%) !important;color:#fff;padding:12px 18px;border-top:4px solid #E7C15C;min-height:64px;break-inside:avoid;page-break-inside:avoid;}.print-footer .principal{text-align:center;font-size:13px;font-weight:800;line-height:1.6;color:#fff;}.print-footer .logo-bottom{display:none;}
+  /* ترويسة وتذييل مضغوطان، ومسافة جانبية حتى لا يلاصق النص حافة الورقة */
+  .print-header-inner{padding:7px 12px;gap:12px;margin-bottom:7px;border-bottom-width:3px;}
+  .print-logo{width:46px;height:46px;border-radius:10px;padding:3px;box-shadow:none;}.print-logo svg{width:30px;height:30px;}
+  .print-header-main{line-height:1.35;min-width:0;}.print-header h1{font-size:17px;}
+  .print-subline{display:flex;justify-content:center;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:4px;}
+  .print-header .report-name{margin-top:0;padding:1px 14px;font-size:12.5px;}.print-header .sub{margin-top:0;font-size:11.5px;}
+  .print-date-badge{min-width:78px;padding:4px 8px;border-radius:9px;font-size:10.5px;line-height:1.5;white-space:nowrap;}
+  .print-body>*{margin-left:12px !important;margin-right:12px !important;}.print-body>.print-table{width:calc(100% - 24px);}
+  .print-title{font-size:14.5px;margin:5px 0 9px;}.print-title:after{width:90px;height:2px;margin-top:4px;}
+  .print-meta{font-size:12.5px;gap:5px;margin-bottom:6px;justify-content:flex-start;}.print-meta div{padding:3px 10px;border-radius:7px;flex:1 1 auto;overflow-wrap:break-word;}
+  .print-table{font-size:12px;margin-top:7px !important;margin-bottom:7px !important;}.print-table th{padding:5px 6px;}.print-table td{padding:4px 6px;overflow-wrap:break-word;}
+  .print-table td[data-nm]{min-width:125px;}
+  .print-summary{gap:7px;margin-top:8px;margin-bottom:8px;}.print-summary .box{flex:1 1 auto;min-width:96px;padding:4px 10px;border-radius:8px;font-size:12px;box-shadow:none;}.print-summary .box b{font-size:14px;margin-top:0;}
+  .print-body p{font-size:12.5px;margin-top:6px !important;margin-bottom:6px;}
+  .print-footer{margin-top:8px;padding:6px 16px;min-height:44px;border-top-width:3px;}.print-footer .principal{font-size:12px;line-height:1.5;}
   @media print{html,body{margin:0;padding:0;background:#fff;} .print-sheet{display:table;break-after:auto;page-break-after:auto;} .print-header{display:table-header-group;} .print-body{display:table-row-group;}}
   `;
 }
 function buildPrintDocument(orientation){
-  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>طباعة</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><style>${standalonePrintCss(orientation)}</style></head><body>${pendingPrintHtml}</body></html>`;
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>طباعة</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><style>${standalonePrintCss(orientation)}${previewReceiptNo(pendingPrintHtml) ? '.print-sheet{overflow:hidden;}.print-watermark{position:absolute;width:auto;height:88%;aspect-ratio:1;}' : ''}${printZoom < 1 ? `.print-sheet{zoom:${printZoom};}` : ''}</style></head><body>${pendingPrintHtml}</body></html>`;
 }
 function fallbackSameWindowPrint(orientation){
   const oldBody = document.body.innerHTML;
   const oldAttr = document.documentElement.getAttribute('data-theme');
-  document.body.innerHTML = pendingPrintHtml;
+  document.body.innerHTML = `<div id="printArea">${pendingPrintHtml}</div>`;
   let st = document.createElement('style');
   st.textContent = standalonePrintCss(orientation);
   document.head.appendChild(st);
@@ -7232,7 +7945,7 @@ function executeGlobalSearch(q){
                   ${escapeHtml(t.name)}
                 </div>
                 <div style="font-size:12px;color:var(--text-soft);margin-top:2px;">
-                  الهاتف: <b>${escapeHtml(String(t.phone || 'بدون هاتف'))}</b> | الراتب الشهري المعتمد: <b>${fmtMoney(t.monthlySalary)}</b>
+                  الهاتف: <b>${escapeHtml(String(t.phone || 'بدون هاتف'))}</b> | ${isLecturer(t) ? 'أجر المحاضرة' : 'الراتب الشهري المعتمد'}: <b>${fmtMoney(isLecturer(t) ? t.lectureRate : t.monthlySalary)}</b>
                 </div>
               </div>
               <div>
@@ -8380,6 +9093,27 @@ function closeActivationModal(force = false){
   if(overlay) overlay.style.display = 'none';
 }
 
+/* من فعّل البرنامج يرى تفاصيل اشتراكه، ولا يُطلب منه رمز مرة أخرى */
+function renderActivationInfo(status){
+  const info = document.getElementById('actInfoSection'), req = document.getElementById('actRequestSection');
+  if(!info || !req) return;
+  info.style.display = status.isActivated ? '' : 'none';
+  req.style.display = status.isActivated ? 'none' : '';
+  if(!status.isActivated){ info.innerHTML = ''; return; }
+  const row = (k, v, color) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(216,232,255,.14);font-size:13.5px;"><span style="opacity:.8;">${k}</span><b style="color:${color||'inherit'};text-align:left;">${v}</b></div>`;
+  info.innerHTML = `
+    <div class="act-key-card" style="color:#D8E8FF;">
+      ${row('المدرسة', escapeHtml(state.settings.schoolName || '—'))}
+      ${row('مدة التفعيل', status.isTimed ? `اشتراك ${escapeHtml(status.planLabel)}` : 'دائم مدى الحياة', '#22c55e')}
+      ${row('ينتهي في', status.isTimed ? finFmtExpiry(status.expMs) : 'لا ينتهي')}
+      ${status.isTimed ? row('المتبقي', finDaysText(status.daysRemaining), status.daysRemaining <= 7 ? '#F3DFA3' : '#22c55e') : ''}
+      ${row('رمز الجهاز', `<span dir="ltr">${getDeviceCode()}</span>`)}
+      ${row('إصدار البرنامج', APP_VERSION)}
+    </div>
+    <a class="act-btn-whatsapp" style="margin-top:12px;text-decoration:none;" href="https://wa.me/9647712080871?text=${encodeURIComponent(`السلام عليكم ورحمة الله وبركاته\nبرنامج: حسابات المدارس الأهلية\nالمدرسة: ${state.settings.schoolName || ''}\nالتفعيل: ${status.isTimed ? `${status.planLabel}، ينتهي في ${finFmtExpiry(status.expMs)}` : 'دائم'}\nرمز الجهاز: ${getDeviceCode()}\n\n`)}" target="_blank" rel="noopener"><span>تواصل مع الإدارة</span></a>
+    ${status.isTimed ? `<button type="button" class="fo-link" id="actRenewLink" style="display:block;margin:12px auto 0;background:none;border:0;color:#F3DFA3;font-weight:800;cursor:pointer;text-decoration:underline;font-family:inherit;" onclick="document.getElementById('actKeyInputSection').style.display='block';this.remove();">لدي مفتاح تجديد</button>` : ''}`;
+}
+function openAppStore(){ window.nbOpenAppStore(); }
 function refreshActivationModalContent(){
   const status = getTrialStatus();
   const banner = document.getElementById('actModalStatusBanner');
@@ -8399,15 +9133,16 @@ function refreshActivationModalContent(){
 
   updateOnlineButton();
   const notice = document.getElementById('actFooterNotice');
-  if(notice) notice.textContent = status.isTimed ? 'لا تتأثر بياناتك عند انتهاء الاشتراك أو تجديده.' : 'المفتاح مرتبط بهذا الجهاز فقط، ويمكن أن يكون دائماً أو لمدة محددة.';
+  if(notice) notice.textContent = status.isActivated ? 'لا تتأثر بياناتك عند التجديد أو التحديث.' : 'المفتاح مرتبط بهذا الجهاز فقط، ويمكن أن يكون دائماً أو لمدة محددة.';
+  renderActivationInfo(status);
   if(status.isTimed){
     banner.className = 'act-status-banner ' + (status.daysRemaining <= 7 ? 'trial' : 'activated');
     banner.innerHTML = `
       <div style="flex:1;">
         <div style="font-size:15px;font-weight:900;color:${status.daysRemaining <= 7 ? '#F3DFA3' : '#22c55e'};margin-bottom:3px;">البرنامج مفعل: اشتراك ${status.planLabel} ✓</div>
-        <div style="font-size:12px;color:#D8E8FF;opacity:0.85;line-height:1.5;">ينتهي في ${finFmtExpiry(status.expMs)} (باقي ${finDaysText(status.daysRemaining)}). للتجديد أدخل المفتاح الجديد أدناه.</div>
+        <div style="font-size:12px;color:#D8E8FF;opacity:0.85;line-height:1.5;">ينتهي في ${finFmtExpiry(status.expMs)} (باقي ${finDaysText(status.daysRemaining)}).</div>
       </div>`;
-    if(inputSection) inputSection.style.display = 'block';
+    if(inputSection) inputSection.style.display = 'none';
   } else if(status.isActivated){
     banner.className = 'act-status-banner activated';
     banner.innerHTML = `
@@ -8600,7 +9335,7 @@ function init(){
     '.nbtk-track{position:absolute;top:0;bottom:0;left:0;display:flex;align-items:center;white-space:nowrap;will-change:transform;animation:nbtkMove var(--nbtk-dur,40s) linear infinite}'+
     '.nbtk:hover .nbtk-track,.nbtk:focus-visible .nbtk-track{animation-play-state:paused}'+
     '.nbtk-run{display:inline-flex;align-items:center;direction:rtl;padding-inline-end:46px}'+
-    '.nbtk-run span{color:#fff;font-weight:800;font-size:14.5px;letter-spacing:.1px}'+
+    '.nbtk-run span{color:#fff;font-weight:800;font-size:14.5px}'+
     '.nbtk-run span.k{color:#f0d78c;font-weight:900}'+
     '.nbtk-run span.go{color:#0b1a3e;background:linear-gradient(135deg,#7ef0b0,#2ecc71);border-radius:999px;padding:3px 12px;font-weight:900;margin-inline-start:4px;box-shadow:0 0 12px rgba(46,204,113,.55)}'+
     '.nbtk-run i{display:inline-block;width:6px;height:6px;transform:rotate(45deg);background:#d9b45a;margin:0 12px;border-radius:1px;flex:none}'+
@@ -8693,6 +9428,7 @@ function init(){
     if(TK.__dur!==dur){ TK.__dur=dur; TK.style.setProperty('--nbtk-dur', dur+'s'); }
   }
   /* خارج #content، فلا يُعاد بناؤه عند التنقل ولا تنقطع حركته */
+  window.nbOpenAppStore=function(){ nbOpenInBrowser(TK_URL); };
   window.initPromoTicker=function(){
     var host=document.getElementById('promoTicker'); if(!host || host.firstChild) return;
     host.appendChild(nbTickerEl()); nbTickerFit();
@@ -8737,6 +9473,15 @@ function enforceUpdate(){
 /* ===== بطاقة «ما الجديد» =====
    عند كل إصدار: أضف سطراً في أول القائمة. تظهر مرة واحدة لمن حدّث البرنامج، ولا تظهر لمن يثبته أول مرة. */
 const WHATS_NEW = [
+  {v:29, items:[
+    ['🌿','مظهر زيتوني هادئ بتصميم جديد','أصبح مظهر التطبيق الافتراضي. يمكنك الرجوع إلى الليلي أو النهاري من الإعدادات.','settings'],
+    ['🧾','وصل أوضح يتسع لأكثر','ترويسة أصغر، ومسافة عن حافة الورقة حتى لا تُقطع الكلمات عند الطباعة، وزر إرسال بالواتساب في المعاينة.'],
+    ['👨‍🏫','الرواتب بالمحاضرات','اختر لكل مدرس راتباً شهرياً ثابتاً أو أجراً بعدد المحاضرات، واحسب محاضرات الشهر للجميع من شاشة واحدة.','teachers'],
+    ['📅','عدد الأشهر كما تريد','اعرض في جدول الرواتب من شهر واحد إلى 12 شهراً، وابدأ من أي شهر.','teachers'],
+    ['➖','خصم من الراتب','اختر «خصم من المبلغ» عند الدفع واكتب المبلغ والسبب، ويظهر الخصم في الوصل.'],
+    ['🖼️','معاينة وحفظ كصورة','شاهد الوصل أو التقرير قبل طباعته، واحفظه صورة ترسلها كما تشاء.'],
+    ['✅','تفاصيل تفعيلك','اضغط التفعيل في الشريط العلوي لترى مدته وتاريخ انتهائه وتتواصل مع الإدارة.']
+  ]},
   {v:28, items:[['🔄','تحديث تلقائي','تصل التحديثات وتُطبق وحدها، وتظهر هذه البطاقة لتعرف ما أُضيف.']]},
   {v:27, items:[['🚌','قسم باصات المدرسة','سجّل الباصات وأجورها الشهرية أو الأسبوعية، وادفعها بخصم أو بدونه، مع وصل مرقم والمتبقي لكل باص.','buses']]},
   {v:26, items:[
@@ -8826,6 +9571,9 @@ bootApp();
       </div>
     </div>
 
+    <!-- للمفعّل: تفاصيل الاشتراك بدل طلب الرمز -->
+    <div id="actInfoSection" style="display:none;"></div>
+    <div id="actRequestSection">
     <!-- التفعيل الأونلاين -->
     <div class="act-wa-section">
       <button type="button" class="btn act-submit-btn fo-main" id="actOnlineBtn" onclick="finOnline.open()">تفعيل أونلاين بحساب</button>
@@ -8847,6 +9595,7 @@ bootApp();
       <span>أو إدخال مفتاح التفعيل</span>
     </div>
 
+    </div>
     <!-- إدخال مفتاح التفعيل -->
     <div class="act-key-card" id="actKeyInputSection">
       <label class="act-section-label">مفتاح التفعيل (دائم أو مؤقت):</label>
@@ -8859,6 +9608,8 @@ bootApp();
         🔑 تفعيل البرنامج الآن
       </button>
     </div>
+
+    <button type="button" class="btn act-paste-btn" id="actStoreBtn" style="width:100%;justify-content:center;margin-top:12px;padding:12px;font-weight:900;" onclick="openAppStore()">📱 تطبيقات أخرى</button>
 
     <!-- إشعار الترخيص الدائم -->
     <div class="act-footer-notice" id="actFooterNotice">
